@@ -57,7 +57,11 @@ function notFound(site: string): ImportError {
 
 const ENTITIES: Record<string, string> = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " " };
 
-/** O texto de um pedaço de HTML: sem as marcas e com as entidades trocadas pelas letras. */
+/**
+ * O texto de um pedaço de HTML: sem as marcas e com as entidades trocadas pelas letras. Os "<" e ">"
+ * que sobram (um "&lt;script&gt;" vira "<script>") saem também: nenhum nome de carta os tem, e o
+ * texto nunca volta como marca.
+ */
 export function htmlText(html: string): string {
   return html
     .replace(/<[^>]*>/g, "")
@@ -66,6 +70,7 @@ export function htmlText(html: string): string {
       const n = code[1] === "x" || code[1] === "X" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
       return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : all;
     })
+    .replace(/[<>]/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
