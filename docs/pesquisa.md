@@ -50,6 +50,13 @@ As que faltam são quase todas exclusivas de decks prontos de Commander de 2022 
 | Busca manual | Nome em português ou inglês, com autocompletar | Feito |
 | Link do Archidekt | API pública, mas o CORS libera só localhost: passa pelo Worker | Feito |
 | Link do Moxfield | A API responde 403 para terceiros; orientamos "Exportar → copiar" | Tentativa + orientação |
+| Link do Scryfall | A exportação do deck público em JSON (`api.scryfall.com/decks/{id}/export/json`), com as seções e a impressão; `printing_specified` diz se a pessoa a escolheu | Feito (02/12/2026) |
+| Link do TappedOut | A página e o `?fmt=txt` pedem o desafio do Cloudflare (403, `cf-mitigated: challenge`); o widget para outros sites (`/api/deck/widget/?deck={slug}`) responde, com a lista em HTML agrupada por títulos | Feito, pelo widget (02/12/2026) |
+| Link do EDHREC | O deck médio em `json.edhrec.com/pages/average-decks/{comandante}[/{tema}][/{orçamento}].json` (a página mudou para `/commanders/…/average-deck`) e o de jogador em `edhrec.com/api/deckpreview/{id}`, com o comandante à parte | Feito (02/12/2026) |
+| Link do CubeCobra | `/cube/api/cubelist/{id}`, um nome por linha (o JSON do cubo tem 1,4 MB, com preços e estatísticas) | Feito (02/12/2026) |
+| Link do MTGGoldfish, do Deckstats e da Liga Magic | A página e a exportação pedem o desafio do Cloudflare, sem API pública; contornar o desafio está fora de questão | Orientação: "copie a lista e cole" (no MTGGoldfish, Download → Text File) |
+
+Ao conferir um cubo de 515 cartas no site, o `/api/resolve` respondeu 500 ("D1 DB is overloaded. Too many resources consumed within a 10 second window"): cada nome era uma varredura da tabela inteira, e o site manda 250 de uma vez. Os nomes passaram a ser achados na memória do Worker (ADR 0052).
 
 ## Fichas (tokens)
 
@@ -637,6 +644,17 @@ A faixa do pé das cartas modais de duas faces resume o outro lado, e nenhum dad
 
 A escolha (ADR 0029): a faixa montada do texto oficial da outra face, com as regras por coleção e as duas exceções de MH3.
 
+## Imagens para gráfica (02/12/2026)
+
+O PDF serve à impressora de casa. Quem quer as proxies com cara de carta manda imprimir numa gráfica de cartas, e a da comunidade é a MakePlayingCards (MPC):
+
+- **O que a MPC pede.** O produto de 63 × 88 mm é o "Custom Game Cards (63 × 88 mm)", o mesmo que o MPC Autofill usa. A imagem leva 1/8 de polegada (3,175 mm) de sangria em cada lado e tem pelo menos 816 × 1111 px (o tamanho pôquer pede 822 × 1122). O projeto vai até 612 cartas e é cobrado por faixas (18, 36, 55… 504, 612 cartas). Os papéis são "(S27) Smooth", "(S30) Standard Smooth", "(S33) Superior Smooth", "(M31) Linen" e "(P10) Plastic".
+- **Como a comunidade monta o pedido.** Pelo MPC Autofill (github.com/chilli-axe/mpc-autofill): um site que gera um XML com as imagens e um programa que lê o XML e monta o projeto no site da MPC com um navegador controlado. Conferido no código deles (commit de 21/11/2026): o site gera `<order>` com `<details>` (`quantity`, `stock`, `foil`), `<fronts>` e, se houver, `<backs>`, cada `<card>` com `id`, `sourceType`, `slots`, `name` e `query`, e `<cardback>`; o programa entra na pasta do pedido (`os.chdir`), trata como arquivo local o `<id>` que é um arquivo que existe (`file_exists`, `SourceType.LOCAL_FILE`, desde a versão 4.7), enche com o `<cardback>` as vagas sem verso e ignora `<bracket>` (as versões antigas o escreviam).
+- **A carta.** A face montada tem 745 × 1040 px (63 mm a 300 dpi). Com 36 px de cada lado fica em 817 × 1112, acima do mínimo. Os cantos da imagem do Scryfall são arredondados (raio de ~31 px em 745) e saem pretos da montagem; as digitalizações das artes sem borda têm uma beira escura de ~5 px (na Torre de Comando sem borda, REX 26, o brilho vai de 64 na coluna da beira a 97 na quinta).
+- **A sangria.** Esticar a carta inteira até a beira, como o PDF fazia até 02/12/2026, põe na sangria de 3 mm uma cópia da arte deslocada uns 33 px, com a emenda bem no corte. O espelho da beira continua a arte sem emenda; começando 5 px para dentro, a beira escura não sai dobrada. Nas cartas com borda, a cor sólida medida na própria carta: a borda preta das digitalizações não é preto puro (22, 19, 14 no Sol Ring de C21) e a branca vai do branco ao creme.
+
+A escolha (ADR 0051): um ZIP com cada face em JPEG com a sangria, um verso neutro, o pedido do MPC Autofill apontando para as imagens da própria pasta e um LEIA-ME. O envio à gráfica fica com a pessoa, pelo programa deles.
+
 ## Lado legal e o caminho seguro
 
 | Ponto | O que diz | Risco |
@@ -647,8 +665,9 @@ A escolha (ADR 0029): a faixa montada do texto oficial da outra face, com as reg
 | Termos do Arena | Proíbem engenharia reversa | Alto se extrair do programa: não fazemos. Desde 20/11/2026 lemos só as dicas das palavras-chave no banco da interface (SQLite) da instalação do dono do projeto, com o ok dele, fora do repositório (ADR 0021): rever antes de abrir ao público |
 | Dados da Untapped | Arquivos públicos, sem termos claros de reuso | Médio: pedir autorização antes de divulgar |
 | Regras de imagem do Scryfall | Não cortar artista e copyright, não distorcer, não pôr marca d'água, e não "simplesmente reempacotar, republicar ou servir como proxy" os dados do Scryfall | Médio: as cartas montadas no servidor (ADR 0022) são imagens derivadas, num depósito privado, sem galeria nem listagem; avisar o Scryfall antes de abrir ao público |
+| Gráficas de cartas (MakePlayingCards e outras) | Gráficas costumam pedir nos termos que quem envia tenha os direitos das imagens (não conferido nos termos da MakePlayingCards) | Médio: o Proxinho só gera os arquivos, com o aviso de conteúdo de fã no LEIA-ME; o envio é da pessoa, para uso pessoal (ADR 0051) |
 | Fontes das cartas | Beleren e Plantin são de terceiros | Arquivos fornecidos pelo dono do projeto, servidos do KV e fora do repositório; reserva livre: Eczar e Splentinex (OFL). Rever antes de abrir ao público |
 
-**O que o Proxinho faz para ficar no caminho seguro:** é grátis, não vende impressão, é para o dono e colegas próximos, guarda as cartas montadas num depósito privado servido só pelo site, pela chave exata, sem galeria, listagem nem indexação (ADR 0022), não extrai nada do cliente do Arena além das dicas das palavras-chave (ADR 0021), mantém artista e copyright, mostra o aviso de conteúdo de fã no site e no PDF e não usa nomes ou logos da Wizards como marca.
+**O que o Proxinho faz para ficar no caminho seguro:** é grátis, não vende impressão, é para o dono e colegas próximos, guarda as cartas montadas num depósito privado servido só pelo site, pela chave exata, sem galeria, listagem nem indexação (ADR 0022), não extrai nada do cliente do Arena além das dicas das palavras-chave (ADR 0021), mantém artista e copyright, mostra o aviso de conteúdo de fã no site, no PDF e no LEIA-ME das imagens para gráfica, não envia nada a gráfica nenhuma e não usa nomes ou logos da Wizards como marca.
 
 **Pendente antes de divulgar amplamente:** pedir autorização à Untapped e avisar o Scryfall.

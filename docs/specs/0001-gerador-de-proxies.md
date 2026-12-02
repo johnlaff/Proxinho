@@ -18,6 +18,10 @@ Como jogador, quero colar a lista exportada de qualquer site para não digitar c
 ### H2. Importar por link
 - [x] Link público do Archidekt importa comandante e deck, sem o maybeboard.
 - [x] Moxfield: tenta; se recusar, explica como copiar o texto.
+- [x] Link público do Scryfall, do TappedOut, do EDHREC (o deck médio, também pela página do comandante, e o de jogador) e do CubeCobra importa o deck, com o comandante e o sideboard e sem o maybeboard (desde 02/12/2026, ADR 0052).
+- [x] Link do MTGGoldfish, do Deckstats e da Liga Magic: explica como copiar a lista e colar.
+- [x] A lista importada fica na aba "Colar lista", com as seções.
+- [x] Um cubo de mais de 500 cartas é achado inteiro (a lista colada também vai até 600 linhas).
 - [x] O servidor só acessa hosts da lista.
 
 ### H3. Buscar uma carta
@@ -79,7 +83,7 @@ Como jogador, quero usar as artes sem borda (Secret Lair, Commander, Marvel) com
 - [x] As artes sem borda na moldura padrão saem em português; as de moldura própria, caixa clara ou arte de retícula grossa saem na original, e a etiqueta diz que saem em inglês.
 - [x] A arte padrão de cada carta continua sendo a com borda; a sem borda aparece na gaveta para escolher.
 - [x] Nas artes com nome de crossover (sem borda e com borda), o nome do alto fica como impresso e o nome em PT vai na linha pequena logo abaixo.
-- [x] No PDF com sangria, a sangria das artes sem borda é a própria arte, sem filete preto.
+- [x] No PDF com sangria, a sangria das artes sem borda é a própria arte, sem filete preto (desde 02/12/2026, a beira espelhada, sem emenda no corte; nas de borda branca, a cor medida da borda, sem os cantos pretos).
 
 ### H10. Sagas (entregue em 20/11/2026, ADR 0016)
 Como jogador, quero imprimir as Sagas em português na arte que eu escolher.
@@ -270,3 +274,10 @@ Como jogador, quero imprimir em português os planeswalkers de transformar, como
 - [x] A frente criatura das de Magic Origins e do Nicol Bolas, the Ravager, também sai em PT.
 - [x] O verso de um planeswalker que vira outro sai sem a caixa da lealdade, como na carta, com o texto em PT até o canto e o fio do pé da caixa inteiro.
 - [x] As modais com face planeswalker, as de vitrine, as sem borda e o Garruk Relentless de Innistrad (moldura de 2003) ficam de fora.
+
+### H31. Imagens para gráfica (entregue em 02/12/2026, ADR 0051)
+Como jogador, quero mandar imprimir as proxies numa gráfica de cartas, como a MakePlayingCards, sem montar cada carta à mão no site dela.
+- [x] "Baixar imagens para gráfica (ZIP)" entrega cada face numa imagem com 1/8 de polegada de sangria, acima do mínimo da MakePlayingCards, na qualidade escolhida, com o nome da carta em PT no arquivo e a frente e o verso das de duas faces.
+- [x] A sangria tem a cor da borda medida na carta; nas sem borda, continua a arte, sem emenda nem filete escuro no corte; os cantos arredondados não deixam preto na sangria.
+- [x] O ZIP traz o pedido do MPC Autofill, com cada cópia, o verso das de duas faces na mesma carta e um verso neutro do Proxinho nas outras (mais de um pedido acima de 612 cartas), e um LEIA-ME com o aviso de conteúdo de fã, os passos e a lista das cartas.
+- [x] O PDF continua igual, e as cartas guardadas e as do servidor continuam valendo.

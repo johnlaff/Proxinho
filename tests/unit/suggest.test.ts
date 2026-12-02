@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeName } from "../../src/lib/normalize";
-import { aliasScore, editDistance, prefixDistance, suggestNames, type NameEntry } from "../../src/lib/suggest";
+import { aliasScore, editDistance, exactName, nameIndex, prefixDistance, suggestNames, type NameEntry } from "../../src/lib/suggest";
 
 const NAMES: NameEntry[] = [
   ["sol", "Sol Ring", 1],
@@ -83,5 +83,41 @@ describe("suggestNames", () => {
   it("não sugere nada para nomes sem nada parecido ou curtos demais", () => {
     expect(top("Zzzzzzzzz")).toEqual([]);
     expect(top("S")).toEqual([]);
+  });
+});
+
+describe("nome exato na memória (o que o banco fazia linha a linha)", () => {
+  const entry = (id: string, aliases: string[], rank: number | null, token = false, name_pt: string | null = "pt") => ({
+    id,
+    aliases,
+    rank,
+    token,
+    name_pt,
+  });
+  const index = nameIndex([
+    entry("treasure-card", ["treasure"], 9000),
+    entry("treasure-token", ["treasure", "tesouro"], null, true),
+    entry("bolt", ["lightning bolt", "raio"], 5),
+    entry("bolt-old", ["lightning bolt"], null),
+    entry("colt-en", ["lightning colt"], 30, false, null),
+    entry("colt-pt", ["lightning colt", "potro"], 30),
+    entry("dup", ["dup", "dup"], 1),
+  ]);
+
+  it("acha pelo apelido em inglês ou em português", () => {
+    expect(exactName(index, "raio")?.id).toBe("bolt");
+    expect(exactName(index, "tesouro")?.id).toBe("treasure-token");
+    expect(exactName(index, "nada")).toBeNull();
+    expect(exactName(index, "")).toBeNull();
+    expect(index.get("dup")).toHaveLength(1);
+  });
+
+  it("desempata como a busca no banco: ficha ou carta pela seção, a mais jogada, a que tem nome em PT", () => {
+    expect(exactName(index, "treasure")?.id).toBe("treasure-card");
+    expect(exactName(index, "treasure", true)?.id).toBe("treasure-token");
+    // com posição no EDHREC antes da sem posição
+    expect(exactName(index, "lightning bolt")?.id).toBe("bolt");
+    // mesma posição: a que tem o nome em PT
+    expect(exactName(index, "lightning colt")?.id).toBe("colt-pt");
   });
 });

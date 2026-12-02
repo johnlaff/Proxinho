@@ -1,20 +1,14 @@
 /**
  * Gera o PDF no navegador: as cartas em resolução de impressão (as que o PDF adiantado já montou
- * vêm prontas, ver printFaces.ts) e a paginação.
+ * vêm prontas, ver printFaces.ts e exportFaces.ts), a sangria e a paginação.
  */
-import { buildPdf, type PdfCard, type PdfOptions } from "../lib/pdf";
+import { bleedFor, buildPdf, faceBleed, type PdfCard, type PdfFace, type PdfOptions } from "../lib/pdf";
+import { mountFaces, withBleed, type ExportProgress } from "./exportFaces";
 import type { Entry } from "./model";
-import { exportParallel, printFace, printList, stopWarm, type PrintFace, type Quality } from "./printFaces";
+import type { Quality } from "./printFaces";
 
 export type { Quality } from "./printFaces";
-
-export interface ExportProgress {
-  phase: "cartas" | "pdf";
-  done: number;
-  total: number;
-  /** a carta esperando a rede neural agora (quadros prontos de `total`), se houver */
-  neural?: { name: string; done: number; total: number };
-}
+export type { ExportProgress } from "./exportFaces";
 
 /** Nome do arquivo com a data de hoje, por exemplo "proxinho-2026-11-17.pdf". */
 export function pdfFileName(now = new Date()): string {
@@ -26,32 +20,26 @@ export async function exportPdf(
   opts: PdfOptions & { quality: Quality },
   onProgress: (p: ExportProgress) => void,
 ): Promise<Blob> {
-  // o que falta é montado aqui, com mais cartas ao mesmo tempo que o adiantado
-  stopWarm();
-  const list = printList(entries);
+  const faces = await mountFaces(entries, opts.quality, onProgress);
+  const bleedMm = bleedFor(opts);
+  const total = faces.filter(({ face }) => faceBleed(face.border, bleedMm)).length;
   let done = 0;
-  onProgress({ phase: "cartas", done, total: list.length });
-  const work = [...list.entries()];
-  const results: PrintFace[] = new Array(list.length);
-  async function worker() {
-    for (let next = work.shift(); next; next = work.shift()) {
-      const [i, { entry, side }] = next;
-      const name = entry.card.name_pt ?? entry.card.name_en;
-      results[i] = await printFace(
-        entry,
-        side,
-        opts.quality,
-        (p) => p.done < p.total && onProgress({ phase: "cartas", done, total: list.length, neural: { name, ...p } }),
-      );
-      onProgress({ phase: "cartas", done: ++done, total: list.length });
-    }
-  }
-  await Promise.all(Array.from({ length: exportParallel() }, worker));
   const cards: PdfCard[] = [];
-  list.forEach(({ entry, side }, i) => {
-    if (side === 1) cards[cards.length - 1].back = results[i].image;
-    else cards.push({ image: results[i].image, quantity: entry.quantity, border: results[i].border });
-  });
+  for (const { entry, side, face } of faces) {
+    let pdf: PdfFace = { image: face.image };
+    // Nas sem borda, a beira da arte espelhada (e não a carta esticada até a beira da célula, que
+    // punha uma cópia deslocada da arte na sangria, com a emenda no corte); nas de borda branca, a
+    // cor medida da borda, com os cantos pretos da montagem cheios: a mesma sangria das imagens
+    // para gráfica (`withBleed`, ADR 0051).
+    const bleedOf = faceBleed(face.border, bleedMm);
+    if (bleedOf) {
+      onProgress({ phase: "imagens", done: done++, total });
+      const { image, bleed } = await withBleed(face, bleedOf);
+      pdf = { image, bleed };
+    }
+    if (side === 1) cards[cards.length - 1].back = pdf;
+    else cards.push({ front: pdf, quantity: entry.quantity, border: face.border });
+  }
   const bytes = await buildPdf(cards, opts, (d, t) => onProgress({ phase: "pdf", done: d, total: t }));
   return new Blob([bytes as BlobPart], { type: "application/pdf" });
 }

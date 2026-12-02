@@ -357,6 +357,14 @@ a:hover {
 .btn--danger:hover {
   background: var(--magenta-wash);
 }
+.btn--outline {
+  background: var(--sheet);
+  color: var(--cyan-ink);
+  border: 1.5px solid currentColor;
+}
+.btn--outline:hover:not(:disabled) {
+  background: var(--cyan-wash);
+}
 .btn--small {
   min-height: 40px;
   padding: 6px 12px;
@@ -754,6 +762,15 @@ a:hover {
 
 .export {
   margin-top: 28px;
+}
+.export-alt {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.export-alt .btn {
+  min-height: 44px;
+  width: 100%;
 }
 .progress {
   display: grid;

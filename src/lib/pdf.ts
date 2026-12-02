@@ -8,8 +8,10 @@
  * - Modo "carta completa": sangria (2 mm na A4, 1 mm na Carta) para cortar
  *   sem filete branco, com marcas de corte no tamanho final. A sangria é
  *   pequena de propósito: impressoras caseiras não imprimem nos últimos ~4 mm.
- *   Ela tem a cor da borda da carta; nas artes sem borda, a própria arte
- *   esticada até a beira da célula (ver `bleedLayers`).
+ *   Ela tem a cor da borda da carta; nas artes sem borda e nas de borda branca,
+ *   a imagem já vem com ela (a beira da arte espelhada, ou a cor medida da
+ *   borda: `withBleed` em src/app/exportFaces.ts, a mesma das imagens para
+ *   gráfica) e cobre a célula (ver `facePlacement`).
  * - Régua de 5 cm na margem lateral de toda página, para conferir se a
  *   impressora não reduziu (as margens laterais são as mais folgadas).
  */
@@ -18,13 +20,19 @@ import { PDFDocument, StandardFonts, degrees, rgb, type PDFImage, type PDFPage }
 export type Paper = "a4" | "letter";
 export type PrintMode = "sleeve" | "full";
 
-export interface PdfCard {
+export interface PdfFace {
   /** imagem JPEG/PNG da carta já renderizada */
   image: Blob;
+  /** px de sangria que a imagem já traz em cada lado, em volta da carta (0 ou nada: só a carta) */
+  bleed?: number;
+}
+
+export interface PdfCard {
+  front: PdfFace;
   /** verso das cartas de duas faces: sai logo depois da frente, em cada cópia */
-  back?: Blob;
+  back?: PdfFace;
   quantity: number;
-  /** cor da borda (para a sangria); "borderless" é a arte que vai até a beira */
+  /** cor da borda (a da sangria que a imagem não traz); "borderless" é a arte que vai até a beira */
   border: "black" | "white" | "borderless";
 }
 
@@ -45,6 +53,17 @@ export function bleedFor(opts: PdfOptions): number {
   return opts.paper === "letter" ? 1 : 2;
 }
 
+/**
+ * A sangria que a imagem da face traz no PDF, em px para uma carta de `width` px: nenhuma
+ * (`null`) sem sangria na folha e na de borda preta, em que o retângulo preto da célula basta,
+ * sem refazer a imagem; nas sem borda e nas de borda branca, a sangria da folha em px da carta,
+ * arredondada para cima, para cobrir a célula inteira.
+ */
+export function faceBleed(border: PdfCard["border"], bleedMm: number): ((width: number) => number) | null {
+  if (bleedMm <= 0 || border === "black") return null;
+  return (width) => Math.ceil((bleedMm * width) / CARD_W);
+}
+
 /** Calcula a grade: tamanho do card, da célula e a origem (mm). */
 export function gridFor(opts: PdfOptions) {
   const [pw, ph] = PAPERS[opts.paper];
@@ -59,21 +78,29 @@ export function gridFor(opts: PdfOptions) {
 }
 
 type Grid = ReturnType<typeof gridFor>;
-type BleedLayer = { kind: "color"; rgb: [number, number, number] } | { kind: "art"; x: number; y: number; width: number; height: number };
+type Rect = { x: number; y: number; width: number; height: number };
 
 /**
- * O que vai atrás da carta na célula com sangria (mm, a partir do canto de cima da célula).
- * Borda preta ou branca: a célula inteira dessa cor. Arte sem borda: com a sangria preta, um
- * erro de meio milímetro no corte deixava um filete preto numa carta que tem arte até a beira;
- * a própria imagem, esticada até a célula, continua a arte na sangria (a emenda fica a ~2 mm
- * da beira do conteúdo, e o esticão é de 4 a 6%) e cobre os cantos arredondados da imagem.
- * O preto fica por baixo, nos cantos da célula.
+ * A cor atrás da carta na célula com sangria: a da borda. Nas artes sem borda e nas de borda
+ * branca, a imagem já traz a sangria e cobre a célula (`facePlacement`); o preto fica por baixo,
+ * só para o caso de a imagem vir sem ela.
  */
-export function bleedLayers(border: PdfCard["border"], g: Grid): BleedLayer[] {
-  if (g.bleed <= 0) return [];
-  const color: BleedLayer = { kind: "color", rgb: border === "white" ? [0.96, 0.95, 0.93] : [0.05, 0.05, 0.05] };
-  if (border !== "borderless") return [color];
-  return [color, { kind: "art", x: 0, y: 0, width: g.cellW, height: g.cellH }];
+export function bleedColor(border: PdfCard["border"], g: Grid): [number, number, number] | null {
+  if (g.bleed <= 0) return null;
+  return border === "white" ? [0.96, 0.95, 0.93] : [0.05, 0.05, 0.05];
+}
+
+/**
+ * Onde vai a imagem da face na célula (mm, a partir do canto de cima da célula): a carta, sem a
+ * sangria, cai exatamente entre as marcas de corte; a sangria da imagem, em volta, cobre a da
+ * célula (passando dela por uns centésimos de milímetro, porque a sangria em px é arredondada
+ * para cima). Esticar a carta até a beira da célula, como antes, punha na sangria uma cópia da
+ * arte deslocada ~2 mm, com a emenda bem no corte.
+ */
+export function facePlacement(g: Grid, size: { width: number; height: number }, bleed = 0): Rect {
+  const sx = g.cw / (size.width - 2 * bleed);
+  const sy = g.ch / (size.height - 2 * bleed);
+  return { x: g.bleed - bleed * sx, y: g.bleed - bleed * sy, width: size.width * sx, height: size.height * sy };
 }
 
 function cropMarks(page: PDFPage, g: Grid) {
@@ -144,18 +171,18 @@ export async function buildPdf(
   doc.setProducer("Proxinho (pdf-lib)");
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const g = gridFor(opts);
-  const slots: { img: PDFImage; border: PdfCard["border"] }[] = [];
+  const slots: { img: PDFImage; bleed: number; border: PdfCard["border"] }[] = [];
   let i = 0;
   const embed = async (blob: Blob) => {
     const bytes = new Uint8Array(await blob.arrayBuffer());
     return blob.type === "image/png" ? doc.embedPng(bytes) : doc.embedJpg(bytes);
   };
   for (const card of cards) {
-    const img = await embed(card.image);
-    const back = card.back ? await embed(card.back) : null;
+    const front = { img: await embed(card.front.image), bleed: card.front.bleed ?? 0, border: card.border };
+    const back = card.back ? { img: await embed(card.back.image), bleed: card.back.bleed ?? 0, border: card.border } : null;
     for (let q = 0; q < card.quantity; q++) {
-      slots.push({ img, border: card.border });
-      if (back) slots.push({ img: back, border: card.border });
+      slots.push(front);
+      if (back) slots.push(back);
     }
     onProgress?.(++i, cards.length);
   }
@@ -169,18 +196,10 @@ export async function buildPdf(
       const row = Math.floor(idx / 3);
       const cx = g.x0 + col * g.cellW;
       const cy = g.y0 + row * g.cellH;
-      for (const layer of bleedLayers(slot.border, g)) {
-        if (layer.kind === "color")
-          page.drawRectangle({ x: cx * MM, y: Y(cy + g.cellH), width: g.cellW * MM, height: g.cellH * MM, color: rgb(...layer.rgb) });
-        else
-          page.drawImage(slot.img, {
-            x: (cx + layer.x) * MM,
-            y: Y(cy + layer.y + layer.height),
-            width: layer.width * MM,
-            height: layer.height * MM,
-          });
-      }
-      page.drawImage(slot.img, { x: (cx + g.bleed) * MM, y: Y(cy + g.bleed + g.ch), width: g.cw * MM, height: g.ch * MM });
+      const fill = bleedColor(slot.border, g);
+      if (fill) page.drawRectangle({ x: cx * MM, y: Y(cy + g.cellH), width: g.cellW * MM, height: g.cellH * MM, color: rgb(...fill) });
+      const r = facePlacement(g, slot.img, slot.bleed);
+      page.drawImage(slot.img, { x: (cx + r.x) * MM, y: Y(cy + r.y + r.height), width: r.width * MM, height: r.height * MM });
     });
     cropMarks(page, g);
     ruler(page, g, font, p + 1, total);

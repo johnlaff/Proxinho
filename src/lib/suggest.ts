@@ -28,6 +28,42 @@ export interface NameEntry {
   token: boolean;
 }
 
+/** Os nomes de cada apelido: acha a carta pelo nome exato sem varrer o banco a cada linha da lista. */
+export function nameIndex<T extends NameEntry>(names: readonly T[]): Map<string, T[]> {
+  const index = new Map<string, T[]>();
+  for (const entry of names) {
+    for (const alias of new Set(entry.aliases)) {
+      const list = index.get(alias);
+      if (list) list.push(entry);
+      else index.set(alias, [entry]);
+    }
+  }
+  return index;
+}
+
+/**
+ * A carta de um nome exato (já normalizado), na ordem que a busca no banco usava: a ficha ou a
+ * carta, conforme a seção pede; depois a mais jogada no EDHREC; depois a que tem nome em PT.
+ */
+export function exactName<T extends NameEntry & { name_pt: string | null }>(
+  index: Map<string, T[]>,
+  name: string,
+  token = false,
+): T | null {
+  const order = (n: T) => [n.token === token ? 0 : 1, n.rank === null ? 1 : 0, n.rank ?? 0, n.name_pt === null ? 1 : 0];
+  let best: T | null = null;
+  let bestKey: number[] = [];
+  for (const entry of index.get(name) ?? []) {
+    const key = order(entry);
+    const i = key.findIndex((v, k) => v !== bestKey[k]);
+    if (!best || (i >= 0 && key[i] < bestKey[i])) {
+      best = entry;
+      bestKey = key;
+    }
+  }
+  return best;
+}
+
 export interface Suggestion {
   id: string;
   score: number;

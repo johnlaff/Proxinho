@@ -8,7 +8,7 @@
  * pelo mesmo motor (R2 privado, /api/cartas/*, ADR 0022).
  */
 import { normalizeName } from "../src/lib/normalize";
-import { suggestNames, type NameEntry } from "../src/lib/suggest";
+import { exactName, nameIndex, suggestNames, type NameEntry } from "../src/lib/suggest";
 import { cardsApi, cardBuilds, cardQueue } from "./cartas";
 import { importDeck, ImportError } from "./importers";
 
@@ -131,17 +131,27 @@ function parsePrint(row: PrintRow) {
 const ALIAS_MATCH = (col: string) =>
   `(${col} = ?1 OR ${col} LIKE ?1 || ' | %' OR ${col} LIKE '% | ' || ?1 OR ${col} LIKE '% | ' || ?1 || ' | %')`;
 
-/** Acha a carta pelo nome; `token` dá preferência às fichas (seção "Tokens" da lista). */
-async function findByName(db: D1Database, name: string, token = false): Promise<CardRow | null> {
-  const n = normalizeName(name);
-  if (!n) return null;
-  return db
-    .prepare(
-      `SELECT * FROM cards WHERE ${ALIAS_MATCH("search_en")} OR ${ALIAS_MATCH("search_pt")}
-       ORDER BY (COALESCE(layout, '') = 'token') <> ?2, edhrec_rank IS NULL, edhrec_rank, name_pt IS NULL LIMIT 1`,
-    )
-    .bind(n, token ? 1 : 0)
-    .first<CardRow>();
+/**
+ * As cartas de cada nome exato, pelos nomes guardados na memória (`allNames`) e depois pela chave.
+ * Uma busca no banco por nome varre a tabela inteira (os apelidos ficam juntos numa coluna, "a | b"),
+ * e 250 delas de uma vez, num cubo, passavam do limite do D1 ("D1 DB is overloaded", ADR 0052).
+ */
+async function findByNames(db: D1Database, lines: { name: string; token?: boolean }[]): Promise<(CardRow | null)[]> {
+  const list = await allNames(db);
+  let index = indexes.get(list);
+  if (!index) indexes.set(list, (index = nameIndex(list)));
+  const hits = lines.map((l) => exactName(index, normalizeName(l.name), l.token)?.id ?? null);
+  const ids = [...new Set(hits.filter((id): id is string => !!id))];
+  const rows = new Map<string, CardRow>();
+  for (let i = 0; i < ids.length; i += 50) {
+    const chunk = ids.slice(i, i + 50);
+    const { results } = await db
+      .prepare(`SELECT * FROM cards WHERE oracle_id IN (${chunk.map(() => "?").join(",")})`)
+      .bind(...chunk)
+      .all<CardRow>();
+    for (const row of results) rows.set(row.oracle_id, row);
+  }
+  return hits.map((id) => (id ? (rows.get(id) ?? null) : null));
 }
 
 async function printsFor(db: D1Database, oracleIds: string[]): Promise<Map<string, ReturnType<typeof parsePrint>[]>> {
@@ -228,7 +238,7 @@ const lineKey = (l: ResolveLine) => [l.token ? "t" : "c", normalizeName(l.name),
 
 async function resolve(db: D1Database, lines: ResolveLine[]) {
   const unique = [...new Map(lines.map((l) => [lineKey(l), l])).values()].slice(0, MAX_RESOLVE);
-  const rows = await Promise.all(unique.map((l) => findByName(db, l.name, l.token)));
+  const rows = await findByNames(db, unique);
   const prints = await printsFor(db, [...new Set(rows.flatMap((r) => (r ? [r.oracle_id] : [])))]);
   // a impressão pedida que não está entre as da carta achada pelo nome: é de outra carta de mesmo
   // nome (fichas), ou mais antiga que as MAX_PRINTS_PER_CARD que vêm (Sol Ring tem mais de 80)
@@ -258,7 +268,10 @@ async function resolve(db: D1Database, lines: ResolveLine[]) {
 const MAX_SUGGEST = 40;
 const NAMES_TTL = 60 * 60 * 1000;
 /** Todos os nomes do banco, guardados enquanto o Worker vive (no máximo uma hora: os dados mudam). */
-let names: { at: number; list: Promise<(NameEntry & { name_en: string; name_pt: string | null })[]> } | null = null;
+type NameRecord = NameEntry & { name_en: string; name_pt: string | null };
+let names: { at: number; list: Promise<NameRecord[]> } | null = null;
+/** O índice dos apelidos de cada lista de nomes, feito uma vez por lista. */
+const indexes = new WeakMap<object, Map<string, NameRecord[]>>();
 
 function allNames(db: D1Database) {
   if (!names || Date.now() - names.at > NAMES_TTL) {
