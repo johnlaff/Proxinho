@@ -7,11 +7,11 @@
  * canto arredondado da imagem do Scryfall, que a montagem deixa preto, é cheio com a beira da
  * carta antes (ver `fillCorners`, `edgeColor` e `bleedPixels` em src/lib/mpc.ts).
  */
-import { bleedCanvas, bleedPixels, edgeColor, fillCorners, mpcOrders, safeFileName, type MpcCard } from "../lib/mpc";
+import { mpcOrders, safeFileName, type MpcCard } from "../lib/mpc";
 import { buildZip, type ZipFile } from "../lib/zip";
-import { mountFaces, type ExportProgress } from "./exportFaces";
+import { canvasOf, encode, mountFaces, withBleed, type ExportProgress } from "./exportFaces";
 import type { Entry, Side } from "./model";
-import type { PrintFace, Quality } from "./printFaces";
+import type { Quality } from "./printFaces";
 
 /** Nome do arquivo com a data de hoje, por exemplo "proxinho-2026-12-02-imagens.zip". */
 export function imagesFileName(now = new Date()): string {
@@ -22,44 +22,6 @@ export function imagesFileName(now = new Date()): string {
 export function faceName(entry: Entry, side: Side, twoSided: boolean): string {
   const face = twoSided ? entry.card.faces?.[side] : undefined;
   return face?.name_pt ?? face?.name_en ?? entry.card.name_pt ?? entry.card.name_en;
-}
-
-function canvasOf(width: number, height: number) {
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("O navegador não deixou montar as imagens.");
-  return { canvas, ctx };
-}
-
-function encode(canvas: HTMLCanvasElement, type: "image/jpeg" | "image/png"): Promise<Blob> {
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Falha ao montar uma imagem."))), type, 0.92),
-  );
-}
-
-/**
- * A face com a sangria de 1/8 de polegada em cada lado, e o tamanho da imagem: os cantos pretos
- * da montagem cheios com a beira da carta e, em volta, a cor medida da borda ou, nas sem borda
- * (e nas de borda que não é de uma cor só), a beira da arte espelhada.
- */
-export async function withBleed(face: PrintFace): Promise<{ image: Blob; width: number; height: number }> {
-  const img = await createImageBitmap(face.image);
-  try {
-    const { width: w, height: h } = img;
-    const { width, height, bleed, radius, rim } = bleedCanvas(w, h);
-    const card = canvasOf(w, h);
-    card.ctx.drawImage(img, 0, 0);
-    const pixels = card.ctx.getImageData(0, 0, w, h).data;
-    fillCorners(pixels, w, h, radius);
-    const fill = face.border === "borderless" ? "mirror" : edgeColor(pixels, w, h, radius);
-    const { canvas, ctx } = canvasOf(width, height);
-    ctx.putImageData(new ImageData(bleedPixels(pixels, w, h, bleed, fill, rim), width, height), 0, 0);
-    return { image: await encode(canvas, "image/jpeg"), width, height };
-  } finally {
-    img.close();
-  }
 }
 
 /**

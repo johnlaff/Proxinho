@@ -20,7 +20,10 @@ async function setup() {
   }));
   vi.doMock("../../src/engine/lama", () => ({ prepareLama: vi.fn() }));
   vi.doMock("../../src/engine/fonts", () => ({ fontsVersion: () => 0 }));
-  vi.doMock("../../src/lib/pdf", () => ({ buildPdf: async () => new Uint8Array([37, 80, 68, 70]) }));
+  vi.doMock("../../src/lib/pdf", async (actual) => ({
+    ...(await actual<typeof import("../../src/lib/pdf")>()),
+    buildPdf: async () => new Uint8Array([37, 80, 68, 70]),
+  }));
   vi.spyOn(URL, "createObjectURL").mockImplementation((b) => `blob:${(b as Blob).size}`);
   const preview = await import("../../src/app/preview");
   const faces = await import("../../src/app/printFaces");

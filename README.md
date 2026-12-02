@@ -57,7 +57,7 @@ flowchart LR
 1. **Dados.** Todo dia, um script em Python cruza o banco de cartas do Scryfall com os textos em português do Arena e das impressões oficiais e carrega o resultado no Cloudflare D1 (33.830 cartas, 795 fichas e 89 emblemas, 104 mil impressões).
 2. **Lista.** Um leitor único entende os formatos de exportação mais comuns, com seções (inclusive "Tokens"), coleção, número e nomes em português. O resumo do pedido sugere as fichas que as cartas do deck criam e nomes parecidos para os que não achou, e filtra a prova pelo resultado ("Em inglês…"). O pedido é guardado como lista, com as artes escolhidas, e vira link (`#pedido=…`).
 3. **Carta.** No navegador, um canvas baixa o PNG oficial da impressão, apaga o texto em inglês reconstruindo a textura da moldura (máscara + preenchimento em pirâmide; nas caixas translúcidas dos planeswalkers e das artes sem borda, uma rede neural de inpainting, o LaMa, rodando no próprio navegador) e escreve o português com quebra de linha, símbolos de mana e corpo ajustado para caber.
-4. **PDF.** As cartas são paginadas 3 × 3 em A4 ou Carta, com ou sem sangria, a 300 ou 480 dpi.
+4. **PDF.** As cartas são paginadas 3 × 3 em A4 ou Carta, com ou sem sangria (nas sem borda, a beira da arte espelhada), a 300 ou 480 dpi.
 5. **Gráfica.** Ou cada face vira uma imagem com 3 mm de sangria (a cor da borda; nas sem borda, a beira da arte espelhada), num ZIP com o pedido do MPC Autofill, um verso neutro e um LEIA-ME.
 
 Detalhes em [docs/arquitetura.md](docs/arquitetura.md).

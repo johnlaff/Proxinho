@@ -23,13 +23,13 @@ export const MPC_MAX = 612;
 export const MPC_STOCK = "(S30) Standard Smooth";
 
 /**
- * A imagem com sangria de uma carta de `width` × `height` px: o tamanho, a sangria, o raio do
- * canto arredondado das imagens do Scryfall (~31 px em 745) e a beira escura da digitalização
- * (~5 px em 745, a sombra da carta fotografada nas sem borda).
+ * A imagem com sangria de uma carta de `width` × `height` px: o tamanho, a sangria (a de 1/8 de
+ * polegada das gráficas, ou `bleed` px, como a do PDF), o raio do canto arredondado das imagens do
+ * Scryfall (~31 px em 745) e a beira escura da digitalização (~5 px em 745, a sombra da carta
+ * fotografada nas sem borda).
  */
-export function bleedCanvas(width: number, height: number) {
+export function bleedCanvas(width: number, height: number, bleed = Math.round(MPC_BLEED * (width / 745))) {
   const scale = width / 745;
-  const bleed = Math.round(MPC_BLEED * scale);
   return { width: width + 2 * bleed, height: height + 2 * bleed, bleed, radius: 31 * scale, rim: Math.round(5 * scale) };
 }
 
@@ -113,8 +113,8 @@ export function edgeColor(px: Uint8ClampedArray, width: number, height: number, 
 
 /**
  * A carta (RGBA) com `bleed` px de sangria em cada lado: a cor da borda em volta ou, nas sem
- * borda, a beira da carta espelhada. Esticar a carta inteira até a beira, como no PDF, põe uma
- * cópia deslocada da arte na sangria, e a emenda cai bem no corte: com 3 mm, um corte fora do
+ * borda, a beira da carta espelhada. Esticar a carta inteira até a beira, como o PDF fazia, põe
+ * uma cópia deslocada da arte na sangria, e a emenda cai bem no corte: com 3 mm, um corte fora do
  * lugar mostrava a beira da arte repetida. No espelho a arte continua sem emenda; ele começa
  * `rim` px para dentro, e esses pixels da carta também viram espelho, senão a beira escura da
  * digitalização saía dobrada, um filete escuro bem no corte.

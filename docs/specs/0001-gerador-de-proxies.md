@@ -83,7 +83,7 @@ Como jogador, quero usar as artes sem borda (Secret Lair, Commander, Marvel) com
 - [x] As artes sem borda na moldura padrão saem em português; as de moldura própria, caixa clara ou arte de retícula grossa saem na original, e a etiqueta diz que saem em inglês.
 - [x] A arte padrão de cada carta continua sendo a com borda; a sem borda aparece na gaveta para escolher.
 - [x] Nas artes com nome de crossover (sem borda e com borda), o nome do alto fica como impresso e o nome em PT vai na linha pequena logo abaixo.
-- [x] No PDF com sangria, a sangria das artes sem borda é a própria arte, sem filete preto.
+- [x] No PDF com sangria, a sangria das artes sem borda é a própria arte, sem filete preto (desde 02/12/2026, a beira espelhada, sem emenda no corte; nas de borda branca, a cor medida da borda, sem os cantos pretos).
 
 ### H10. Sagas (entregue em 20/11/2026, ADR 0016)
 Como jogador, quero imprimir as Sagas em português na arte que eu escolher.

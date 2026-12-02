@@ -43,5 +43,13 @@ O que a gráfica e a ferramenta da comunidade pedem (ver "Imagens para gráfica"
 - Quem imprime na MakePlayingCards descompacta o ZIP, põe o MPC Autofill na pasta e roda: o projeto sai montado, com os versos das de duas faces. As outras gráficas recebem as imagens com sangria e a lista.
 - Um deck de 100 cartas dá de 25 a 40 MB na qualidade padrão (uns 250 KB por face de borda preta) e umas 2,5 vezes isso na alta.
 - O pedido depende do formato do MPC Autofill: se ele mudar, o `pedido-mpc.xml` muda junto. A busca (`<query>`) é o nome em inglês, que o programa só usa se não achar a imagem.
-- O PDF continua com a sangria esticada nas sem borda (até 2 mm, conferida na impressão caseira). Trocar pelo espelho é um passo à parte (roadmap).
+- O PDF continuava com a sangria esticada nas sem borda (até 2 mm, conferida na impressão caseira). Trocar pelo espelho ficou para um passo à parte: feito no mesmo dia, ver o adendo abaixo.
 - Não conferido aqui: o envio de verdade à MakePlayingCards pelo MPC Autofill, que pede o programa no computador da pessoa e uma conta no site. O XML foi conferido contra o código do leitor deles, não rodando o programa.
+
+## Adendo (02/12/2026): a sangria do PDF pelo espelho
+
+O PDF com sangria ("Carta inteira") esticava a carta sem borda inteira até a beira da célula: com 2 mm, a sangria era uma cópia da arte deslocada ~2 mm (uns 22 px), com a emenda bem no corte, e o canto preto de fora do arco ficava dentro da carta. A carta de borda branca tinha a sangria creme fixa e os cantos pretos da montagem em cima dela; e a de borda branca nos dados com a arte até a beira (Llanowar Elves, FDN 439) ganhava a sangria creme em volta da arte.
+
+Agora o PDF usa a mesma sangria das imagens para gráfica. `withBleed` saiu de `exportImages.ts` para `exportFaces.ts` e recebe a sangria em px (`bleedOf`): no PDF, a da folha (2 mm na A4, 1 mm na Carta) em px da carta, arredondada para cima para cobrir a célula (`faceBleed`, em `src/lib/pdf.ts`: 24 px em 745 na A4). Só as faces sem borda e as de borda branca são refeitas; a de borda preta fica como está, com o retângulo preto da célula atrás, para não refazer (e recomprimir) a imagem de quase todas as cartas. A imagem com sangria vai à célula com a carta exatamente entre as marcas de corte, e a sangria em volta passa da célula por uns centésimos de milímetro (`facePlacement`). No modo "Na frente da carta", sem sangria, nada muda.
+
+Conferido no PDF de verdade, renderizado a 600 dpi: a Torre de Comando sem borda (SLD 917) com a arte espelhada na sangria, sem emenda nem canto preto, e o Llanowar Elves de FDN 439 com o espelho em vez do creme. O resumo do código que desenha não muda (os três `export*` e `src/lib` ficam fora da lista).
