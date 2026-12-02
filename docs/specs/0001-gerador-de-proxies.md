@@ -270,3 +270,10 @@ Como jogador, quero imprimir em português os planeswalkers de transformar, como
 - [x] A frente criatura das de Magic Origins e do Nicol Bolas, the Ravager, também sai em PT.
 - [x] O verso de um planeswalker que vira outro sai sem a caixa da lealdade, como na carta, com o texto em PT até o canto e o fio do pé da caixa inteiro.
 - [x] As modais com face planeswalker, as de vitrine, as sem borda e o Garruk Relentless de Innistrad (moldura de 2003) ficam de fora.
+
+### H31. Imagens para gráfica (entregue em 02/12/2026, ADR 0051)
+Como jogador, quero mandar imprimir as proxies numa gráfica de cartas, como a MakePlayingCards, sem montar cada carta à mão no site dela.
+- [x] "Baixar imagens para gráfica (ZIP)" entrega cada face numa imagem com 1/8 de polegada de sangria, acima do mínimo da MakePlayingCards, na qualidade escolhida, com o nome da carta em PT no arquivo e a frente e o verso das de duas faces.
+- [x] A sangria tem a cor da borda medida na carta; nas sem borda, continua a arte, sem emenda nem filete escuro no corte; os cantos arredondados não deixam preto na sangria.
+- [x] O ZIP traz o pedido do MPC Autofill, com cada cópia, o verso das de duas faces na mesma carta e um verso neutro do Proxinho nas outras (mais de um pedido acima de 612 cartas), e um LEIA-ME com o aviso de conteúdo de fã, os passos e a lista das cartas.
+- [x] O PDF continua igual, e as cartas guardadas e as do servidor continuam valendo.

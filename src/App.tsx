@@ -4,7 +4,7 @@
  * Este componente guarda o estado do pedido e liga as partes:
  * ordem de serviço (esquerda) → prova das folhas (direita) → PDF.
  */
-import { Download, ExternalLink, Link2, RotateCcw } from "lucide-react";
+import { Download, ExternalLink, Images, Link2, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { cardsById, importFromUrl, resolveNames, suggestNames, type NameSuggestion, type Resolved, type SearchHit } from "./app/api";
 import type { ExportProgress } from "./app/exportPdf";
@@ -124,6 +124,8 @@ export default function App() {
     });
   }, []);
   const [progress, setProgress] = useState<ExportProgress | null>(null);
+  // o arquivo que está sendo gerado: o PDF ou o ZIP das imagens para gráfica
+  const [exporting, setExporting] = useState<"pdf" | "imagens" | null>(null);
 
   useEffect(() => save(DRAFT_KEY, text), [text]);
   useEffect(() => save(SETTINGS_KEY, JSON.stringify(settings)), [settings]);
@@ -434,33 +436,59 @@ export default function App() {
     setEntries((prev) => prev.map((e) => (e.key === key ? { ...e, quantity: Math.max(1, Math.min(99, quantity)) } : e)));
   const remove = (key: string) => setEntries((prev) => prev.filter((e) => e.key !== key));
 
-  async function download() {
+  async function download(kind: "pdf" | "imagens") {
     setError(null);
+    setExporting(kind);
     setProgress({ phase: "cartas", done: 0, total: entries.length });
     try {
-      // o gerador de PDF (pdf-lib) só é baixado quando a pessoa pede o arquivo
-      const { exportPdf, pdfFileName } = await import("./app/exportPdf");
-      const blob = await exportPdf(entries, settings, setProgress);
+      // o gerador de PDF (pdf-lib) e o de imagens só são baixados quando a pessoa pede o arquivo
+      let blob: Blob;
+      let name: string;
+      if (kind === "pdf") {
+        const { exportPdf, pdfFileName } = await import("./app/exportPdf");
+        blob = await exportPdf(entries, settings, setProgress);
+        name = pdfFileName();
+      } else {
+        const { exportImages, imagesFileName } = await import("./app/exportImages");
+        blob = await exportImages(entries, settings.quality, setProgress);
+        name = imagesFileName();
+      }
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = pdfFileName();
+      a.download = name;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
-      setNotice(`PDF pronto: ${cardsLabel} em ${plural(sheetsFor(total), "folha", "folhas")}. Imprima em “Tamanho real” (100%).`);
+      setNotice(
+        kind === "pdf"
+          ? `PDF pronto: ${cardsLabel} em ${plural(sheetsFor(total), "folha", "folhas")}. Imprima em “Tamanho real” (100%).`
+          : `Imagens prontas: ${cardsLabel} com sangria, no ${name}. O LEIA-ME de dentro dele explica como mandar para a gráfica.`,
+      );
     } catch (err) {
       setError((err as Error).message);
     } finally {
       setProgress(null);
+      setExporting(null);
     }
   }
 
-  const progressLabel = progress
-    ? progress.phase === "cartas"
+  const progressLabel = !progress
+    ? ""
+    : progress.phase === "cartas"
       ? `Montando cartas em alta resolução: ${progress.done} de ${progress.total}${
           progress.neural ? `. Acabamento de ${progress.neural.name}: parte ${progress.neural.done + 1} de ${progress.neural.total}` : ""
         }`
-      : `Paginando o PDF: folha ${progress.done} de ${progress.total}`
-    : "";
+      : progress.phase === "pdf"
+        ? `Paginando o PDF: folha ${progress.done} de ${progress.total}`
+        : progress.phase === "imagens"
+          ? `Pondo a sangria: imagem ${progress.done + 1} de ${progress.total}`
+          : "Juntando as imagens no ZIP";
+  // o andamento fica embaixo do botão do arquivo que está sendo gerado
+  const progressBlock = progress && (
+    <div className="progress" role="status">
+      <progress max={progress.total} value={progress.done} aria-label={progressLabel} />
+      <span>{progressLabel}</span>
+    </div>
+  );
 
   return (
     <>
@@ -679,17 +707,39 @@ export default function App() {
             </fieldset>
 
             <div className="export">
-              <button type="button" className="btn btn--primary btn--wide" onClick={download} disabled={Boolean(progress) || busy}>
+              <button
+                type="button"
+                className="btn btn--primary btn--wide"
+                onClick={() => download("pdf")}
+                disabled={Boolean(progress) || busy}
+              >
                 <Download size={19} aria-hidden="true" />
-                {progress ? "Gerando PDF…" : `Baixar PDF · ${plural(sheetsFor(total), "folha", "folhas")}`}
+                {exporting === "pdf" ? "Gerando PDF…" : `Baixar PDF · ${plural(sheetsFor(total), "folha", "folhas")}`}
               </button>
-              {progress && (
-                <div className="progress" role="status">
-                  <progress max={progress.total} value={progress.done} aria-label={progressLabel} />
-                  <span>{progressLabel}</span>
-                </div>
+              {exporting === "pdf" ? (
+                progressBlock
+              ) : (
+                <p className="hint">Tudo é montado no seu navegador. Na impressão, escolha “Tamanho real” ou 100%.</p>
               )}
-              {!progress && <p className="hint">Tudo é montado no seu navegador. Na impressão, escolha “Tamanho real” ou 100%.</p>}
+              <div className="export-alt">
+                <button
+                  type="button"
+                  className="btn btn--outline btn--small"
+                  onClick={() => download("imagens")}
+                  disabled={Boolean(progress) || busy}
+                >
+                  <Images size={17} aria-hidden="true" />
+                  {exporting === "imagens" ? "Gerando imagens…" : "Baixar imagens para gráfica (ZIP)"}
+                </button>
+                {exporting === "imagens" ? (
+                  progressBlock
+                ) : (
+                  <p className="hint">
+                    Para mandar imprimir em gráfica, como a MakePlayingCards: cada carta numa imagem com 3 mm de sangria e o pedido pronto
+                    para o MPC Autofill.
+                  </p>
+                )}
+              </div>
             </div>
           </section>
         )}
@@ -709,7 +759,12 @@ export default function App() {
                   {cardsLabel} · {plural(sheetsFor(total), "folha", "folhas")} {PAPER_LABEL[settings.paper]}
                 </span>
               )}
-              <button type="button" className="btn btn--primary btn--small" onClick={download} disabled={Boolean(progress) || busy}>
+              <button
+                type="button"
+                className="btn btn--primary btn--small"
+                onClick={() => download("pdf")}
+                disabled={Boolean(progress) || busy}
+              >
                 <Download size={17} aria-hidden="true" />
                 {progress ? `${progress.done}/${progress.total}` : "Baixar PDF"}
               </button>

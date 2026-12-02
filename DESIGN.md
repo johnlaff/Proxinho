@@ -274,6 +274,7 @@ Diretos e táteis, com descida de 1px ao pressionar.
 - **Primary:** ciano escuro com texto branco, peso 700, largura 96%, padding de 10px 20px. Versão larga ocupa toda a coluna com 54px de altura para "Baixar PDF"; versão pequena tem 40px na barra da prova.
 - **Hover / Focus:** escurece para o ciano profundo; foco global é contorno preto de 3px com 2px de afastamento.
 - **Quiet:** texto ciano escuro sublinhado, sem fundo; sublinhado engrossa de 1px para 2px no hover.
+- **Outline:** folha branca com texto e contorno de 1.5px em ciano escuro, ciano lavado no hover, 44px de altura e a coluna inteira. Para a segunda saída de um passo, abaixo da principal e separada por um filete de 1px: "Baixar imagens para gráfica (ZIP)" sob o "Baixar PDF".
 - **Danger:** contorno de 1.5px em magenta, sem fundo; magenta lavado no hover. Só para remover.
 - **Ícone:** 44×44px, transparente, papel sombreado no hover.
 - **Desabilitado:** opacidade 0.55 e cursor proibido.

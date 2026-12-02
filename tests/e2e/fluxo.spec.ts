@@ -201,3 +201,69 @@ test("a legenda filtra a prova pelas cartas de um resultado", async ({ page }) =
   await expect(row).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByRole("region", { name: "Folha 1 de 1" })).toBeVisible();
 });
+
+/** Os arquivos de um ZIP pelo diretório central (o ZIP do Proxinho é sem compressão). */
+function unzip(zip: Buffer): Map<string, Buffer> {
+  const end = zip.length - 22;
+  expect(zip.readUInt32LE(end)).toBe(0x06054b50);
+  const files = new Map<string, Buffer>();
+  let at = zip.readUInt32LE(end + 16);
+  for (let i = 0; i < zip.readUInt16LE(end + 10); i++) {
+    const size = zip.readUInt32LE(at + 20);
+    const nameLength = zip.readUInt16LE(at + 28);
+    const offset = zip.readUInt32LE(at + 42);
+    const name = zip.subarray(at + 46, at + 46 + nameLength).toString("utf8");
+    const start = offset + 30 + zip.readUInt16LE(offset + 26) + zip.readUInt16LE(offset + 28);
+    files.set(name, zip.subarray(start, start + size));
+    at += 46 + nameLength;
+  }
+  return files;
+}
+
+/** Largura e altura de um JPEG, pelo marcador do quadro (SOF). */
+function jpegSize(jpeg: Buffer): [number, number] {
+  for (let at = 2; at < jpeg.length;) {
+    const marker = jpeg[at + 1];
+    if (marker >= 0xc0 && marker <= 0xc2) return [jpeg.readUInt16BE(at + 7), jpeg.readUInt16BE(at + 5)];
+    at += 2 + jpeg.readUInt16BE(at + 2);
+  }
+  throw new Error("JPEG sem quadro");
+}
+
+test("baixa as imagens para gráfica, com sangria e o pedido do MPC Autofill", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Lista do deck").fill("2 Sol Ring\n1 Tovolar, Dire Overlord");
+  await page.getByRole("button", { name: "Montar folhas" }).click();
+  await expect(page.getByRole("heading", { name: /Seu pedido: 3 cartas \(4 faces\)/ })).toBeVisible();
+  // as duas cópias do Anel Solar e a frente e o verso do Tovolar
+  await expect(page.locator(".slot-img")).toHaveCount(4, { timeout: 60_000 });
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Baixar imagens para gráfica (ZIP)" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^proxinho-\d{4}-\d{2}-\d{2}-imagens\.zip$/);
+  const files = unzip(readFileSync(await download.path()));
+  expect([...files.keys()]).toEqual([
+    "imagens/001 Anel Solar.jpg",
+    "imagens/002a Tovolar, Soberano Medonho.jpg",
+    "imagens/002b Tovolar, Flagelo da Meia-noite.jpg",
+    "verso.png",
+    "pedido-mpc.xml",
+    "LEIA-ME.txt",
+  ]);
+  // a carta com 1/8 de polegada de sangria, acima do mínimo da MakePlayingCards (816 × 1111)
+  const [width, height] = jpegSize(files.get("imagens/001 Anel Solar.jpg")!);
+  expect(width).toBeGreaterThanOrEqual(816);
+  expect(height).toBeGreaterThanOrEqual(1111);
+  expect(files.get("verso.png")!.subarray(1, 4).toString()).toBe("PNG");
+  const xml = files.get("pedido-mpc.xml")!.toString("utf8");
+  expect(xml).toContain("<quantity>3</quantity>");
+  expect(xml).toContain("<id>imagens/001 Anel Solar.jpg</id>\n      <sourceType>Local File</sourceType>\n      <slots>0,1</slots>");
+  expect(xml).toMatch(
+    /<backs>\s*<card>\s*<id>imagens\/002b Tovolar, Flagelo da Meia-noite\.jpg<\/id>\s*<sourceType>Local File<\/sourceType>\s*<slots>2<\/slots>/,
+  );
+  expect(xml).toContain("<cardback>verso.png</cardback>");
+  expect(files.get("LEIA-ME.txt")!.toString("utf8")).toContain("2× Anel Solar: imagens/001 Anel Solar.jpg");
+  await expect(page.getByText(/Imagens prontas: 3 cartas/)).toBeVisible();
+});
