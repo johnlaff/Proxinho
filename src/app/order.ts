@@ -133,6 +133,20 @@ export function orderToText(entries: Entry[], missing: MissingLine[] = []): stri
   return out.join("\n");
 }
 
+/** Um deck importado por link como lista, por seção, para a aba "Colar lista". */
+export function deckText(cards: { quantity: number; name: string; set?: string; number?: string; section: Section }[]): string {
+  const out: string[] = [];
+  for (const section of SECTIONS) {
+    const lines = cards
+      .filter((c) => c.section === section)
+      .map((c) => `${c.quantity} ${c.name}${c.set ? ` (${c.set.toUpperCase()})${c.number ? ` ${c.number}` : ""}` : ""}`);
+    if (!lines.length) continue;
+    if (out.length) out.push("");
+    out.push(HEADER[section], ...lines);
+  }
+  return out.join("\n");
+}
+
 /** Link do pedido: tamanho máximo da lista aberta (um deck de 100 cartas com artes tem uns 4 KB). */
 const MAX_LINK_TEXT = 64 * 1024;
 

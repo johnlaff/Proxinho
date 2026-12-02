@@ -28,7 +28,7 @@ Pegar qualquer carta, em qualquer arte, e entregar um PDF pronto para imprimir n
 
 ## Operating Context
 
-- Listas chegam coladas (formatos MTGO, Arena, Moxfield, Archidekt, Liga Magic) ou por link (Archidekt; Moxfield bloqueia leitura por terceiros).
+- Listas chegam coladas (formatos MTGO, Arena, Moxfield, Archidekt, Liga Magic) ou por link (Archidekt, Scryfall, TappedOut, EDHREC e CubeCobra; Moxfield, MTGGoldfish, Deckstats e Liga Magic bloqueiam leitura por terceiros).
 - Impressão em impressora caseira ou copiadora, papel sulfite 75–90 g ou couché 115 g, corte com tesoura ou guilhotina.
 - A folha impressa vai na frente da carta original dentro do sleeve (de preferência com sleeve interno).
 - Vocabulário da comunidade: "proxy", "sleeve", "deck", "comandante", "arte", "impressão", "coleção".

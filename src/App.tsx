@@ -22,7 +22,17 @@ import {
   type Entry,
   type Outcome,
 } from "./app/model";
-import { decodeOrder, encodeOrder, lineQueries, orderCode, orderFrom, orderToText, type Line, type MissingLine } from "./app/order";
+import {
+  deckText,
+  decodeOrder,
+  encodeOrder,
+  lineQueries,
+  orderCode,
+  orderFrom,
+  orderToText,
+  type Line,
+  type MissingLine,
+} from "./app/order";
 import { engineMisses, onEngineMiss } from "./app/preview";
 import { loadStoredFonts, toFiles, type StoredFonts } from "./app/userFonts";
 import { CardDrawer } from "./components/CardDrawer";
@@ -285,10 +295,7 @@ export default function App() {
     setUndo(null);
     try {
       const deck = await importFromUrl(url);
-      const listText = deck.cards
-        .map((c) => `${c.quantity} ${c.name}${c.set ? ` (${c.set.toUpperCase()})${c.number ? ` ${c.number}` : ""}` : ""}`)
-        .join("\n");
-      setText(listText);
+      setText(deckText(deck.cards));
       const order = await resolveLines(deck.cards, "replace");
       if (order) setNotice(`Deck “${deck.name}” importado do ${deck.source}. A lista também ficou na aba “Colar lista”.`);
     } catch (err) {

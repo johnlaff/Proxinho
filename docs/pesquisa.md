@@ -50,6 +50,13 @@ As que faltam são quase todas exclusivas de decks prontos de Commander de 2022 
 | Busca manual | Nome em português ou inglês, com autocompletar | Feito |
 | Link do Archidekt | API pública, mas o CORS libera só localhost: passa pelo Worker | Feito |
 | Link do Moxfield | A API responde 403 para terceiros; orientamos "Exportar → copiar" | Tentativa + orientação |
+| Link do Scryfall | A exportação do deck público em JSON (`api.scryfall.com/decks/{id}/export/json`), com as seções e a impressão; `printing_specified` diz se a pessoa a escolheu | Feito (02/12/2026) |
+| Link do TappedOut | A página e o `?fmt=txt` pedem o desafio do Cloudflare (403, `cf-mitigated: challenge`); o widget para outros sites (`/api/deck/widget/?deck={slug}`) responde, com a lista em HTML agrupada por títulos | Feito, pelo widget (02/12/2026) |
+| Link do EDHREC | O deck médio em `json.edhrec.com/pages/average-decks/{comandante}[/{tema}][/{orçamento}].json` (a página mudou para `/commanders/…/average-deck`) e o de jogador em `edhrec.com/api/deckpreview/{id}`, com o comandante à parte | Feito (02/12/2026) |
+| Link do CubeCobra | `/cube/api/cubelist/{id}`, um nome por linha (o JSON do cubo tem 1,4 MB, com preços e estatísticas) | Feito (02/12/2026) |
+| Link do MTGGoldfish, do Deckstats e da Liga Magic | A página e a exportação pedem o desafio do Cloudflare, sem API pública; contornar o desafio está fora de questão | Orientação: "copie a lista e cole" (no MTGGoldfish, Download → Text File) |
+
+Ao conferir um cubo de 515 cartas no site, o `/api/resolve` respondeu 500 ("D1 DB is overloaded. Too many resources consumed within a 10 second window"): cada nome era uma varredura da tabela inteira, e o site manda 250 de uma vez. Os nomes passaram a ser achados na memória do Worker (ADR 0052).
 
 ## Fichas (tokens)
 

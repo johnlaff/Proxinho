@@ -18,6 +18,10 @@ Como jogador, quero colar a lista exportada de qualquer site para não digitar c
 ### H2. Importar por link
 - [x] Link público do Archidekt importa comandante e deck, sem o maybeboard.
 - [x] Moxfield: tenta; se recusar, explica como copiar o texto.
+- [x] Link público do Scryfall, do TappedOut, do EDHREC (o deck médio, também pela página do comandante, e o de jogador) e do CubeCobra importa o deck, com o comandante e o sideboard e sem o maybeboard (desde 02/12/2026, ADR 0052).
+- [x] Link do MTGGoldfish, do Deckstats e da Liga Magic: explica como copiar a lista e colar.
+- [x] A lista importada fica na aba "Colar lista", com as seções.
+- [x] Um cubo de mais de 500 cartas é achado inteiro (a lista colada também vai até 600 linhas).
 - [x] O servidor só acessa hosts da lista.
 
 ### H3. Buscar uma carta

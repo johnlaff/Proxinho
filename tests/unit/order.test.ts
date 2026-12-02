@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  deckText,
   decodeOrder,
   encodeOrder,
   lineChoice,
@@ -198,5 +199,23 @@ describe("link do pedido", () => {
     expect(orderCode("#pedido=abc-_1")).toBe("abc-_1");
     expect(orderCode("#como-funciona")).toBeNull();
     expect(orderCode("")).toBeNull();
+  });
+});
+
+describe("deckText", () => {
+  it("escreve o deck importado por seção, com os cabeçalhos que o leitor entende", () => {
+    const text = deckText([
+      { quantity: 1, name: "Kona, Rescue Beastie", set: "dsk", number: "299", section: "commander" },
+      { quantity: 1, name: "Sol Ring", section: "main" },
+      { quantity: 12, name: "Forest", set: "fdn", section: "main" },
+      { quantity: 1, name: "Naturalize", section: "side" },
+    ]);
+    expect(text).toBe("Comandante\n1 Kona, Rescue Beastie (DSK) 299\n\nDeck\n1 Sol Ring\n12 Forest (FDN)\n\nSideboard\n1 Naturalize");
+    expect(parseDecklist(text).map((l) => [l.quantity, l.name, l.section, l.set ?? ""])).toEqual([
+      [1, "Kona, Rescue Beastie", "commander", "dsk"],
+      [1, "Sol Ring", "main", ""],
+      [12, "Forest", "main", "fdn"],
+      [1, "Naturalize", "side", ""],
+    ]);
   });
 });

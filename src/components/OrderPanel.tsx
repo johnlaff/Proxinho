@@ -154,7 +154,7 @@ function LinkPanel({ id, labelledBy, busy, onImport }: { id: string; labelledBy:
         }}
       >
         <label className="field-label" htmlFor={`${id}-url`}>
-          Link do deck no Archidekt ou no Moxfield
+          Link do deck ou do cubo
         </label>
         <input
           id={`${id}-url`}
@@ -168,7 +168,8 @@ function LinkPanel({ id, labelledBy, busy, onImport }: { id: string; labelledBy:
           autoComplete="off"
         />
         <p id={help} className="hint">
-          O deck precisa estar público. Se o Moxfield recusar, use Exportar → Copiar texto lá e cole na aba “Colar lista”.
+          Lemos links do Archidekt, do Scryfall, do TappedOut, do EDHREC (deck médio ou de jogador) e do CubeCobra, com o deck público. Do
+          Moxfield, do MTGGoldfish, do Deckstats e da Liga Magic, copie a lista lá e cole na aba “Colar lista”.
         </p>
         <div className="actions">
           <button type="submit" className="btn btn--primary" disabled={busy || !url.trim()}>
