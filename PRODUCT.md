@@ -36,7 +36,7 @@ Pegar qualquer carta, em qualquer arte, e entregar um PDF pronto para imprimir n
 ## Capabilities and Constraints
 
 - Moldura moderna (2015+) é reescrita em português nas cartas normais (e a de 2003 a 2014, com as marcas-d'água das guildas e das facções, e a antiga, de 1997 a 2003 e das reimpressões retrô, sem marca-d'água, também), de duas faces, planeswalkers, fichas (tokens, também na moldura de 2003), emblemas, Sagas, Aventuras, cartas com Preparar, cartas divididas (as Salas de Duskmourn, as da moldura atual, as de 2003 e as da antiga, inclusive as com Fundir, e as com Consequência), Classes, naves e planetas com "Posicionar" e artes sem borda; outras molduras (showcase, a de 1993) mostram a imagem oficial em português quando existe, ou a original em inglês com aviso. Novas molduras entram por etapas.
-- Tradução oficial cobre 84% das cartas legais no Commander (Arena + impressões em português). A tradução não oficial (ADR 0025) leva a 99,8%: todas, fora as 48 folhas de adesivos de Unfinity, que não vão no deck. Carta nova sem texto oficial aparece em inglês, marcada, até ganhar a tradução.
+- Tradução oficial cobre 82% das cartas legais no Commander (Arena + impressões em português). A tradução não oficial (ADR 0025) leva a 99,9%: todas, fora as 48 folhas de adesivos de Unfinity, que não vão no deck. Carta nova sem texto oficial aparece em inglês, marcada, até ganhar a tradução.
 - O mesmo motor monta as cartas no navegador da pessoa e, de antemão, no servidor (ADR 0022): as cartas já montadas lá chegam prontas, num depósito privado, sem galeria nem listagem pública. Uso do dono do projeto e de amigos próximos (decisão de 20/11/2026).
 - Gratuito, sem venda de impressão, aviso de conteúdo de fã da Wizards no site e no PDF.
 - O texto usa as fontes das cartas reais (Beleren e MPlantin, a Matrix Bold no nome e no tipo da moldura de 2003 e a Goudy Medieval no nome da antiga), servidas pelo próprio site e fora do repositório público; sem elas, fontes livres (OFL) parecidas.
@@ -49,7 +49,7 @@ Pegar qualquer carta, em qualquer arte, e entregar um PDF pronto para imprimir n
 
 ## Evidence on Hand
 
-- Medição de 25/11/2026: 84,0% das 31.597 cartas de Commander têm texto PT oficial; 98,4% das 1.000 mais jogadas. (A de 21/11, 83,8%, ainda não tinha o texto das 86 impressões de Dragon's Maze que o Scryfall tem só na imagem, ADR 0026. A de 17/11, 92,4%, contava as impressões em PT que o Scryfall tem sem imagem e sem texto, só com o nome.)
+- Medição de 02/12/2026: 81,8% das 32.642 cartas de Commander têm texto PT oficial; 98,4% das 1.000 mais jogadas. (A de 25/11, 84,0% de 31.597, não tinha 1.045 cartas legais cuja impressão no arquivo do Oracle do Scryfall é só do MTGO, como as duals, o Strip Mine e o Palinchron: elas têm impressões de papel e entraram, quase todas sem texto oficial. A de 21/11, 83,8%, ainda não tinha o texto das 86 impressões de Dragon's Maze que o Scryfall tem só na imagem, ADR 0026. A de 17/11, 92,4%, contava as impressões em PT que o Scryfall tem sem imagem e sem texto, só com o nome.)
 - Só 4% das imagens em português do Scryfall têm alta resolução (1.620 de 38.832).
 - Não há depoimentos, usuários ou números de uso ainda. Não inventar.
 

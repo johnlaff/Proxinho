@@ -19,6 +19,7 @@ O Scryfall preenche o nome, o tipo e o texto impressos de quase todas as impress
 - Um teste do pipeline confere cada texto transcrito contra o do Oracle: os mesmos símbolos, números e "X".
 - A Sewers of Estark (1995) traz as regras daquele tempo ("baixe antes da defesa ter sido escolhida"), que não dizem o que a carta faz hoje: entra só o nome, "Esgotos de Estark", e o texto segue com a tradução não oficial.
 - Adendo (25/11/2026, ADR 0034): nas cartas divididas o Scryfall às vezes tem o texto em PT e o nome das metades em inglês (ou o nome inteiro da carta em inglês em cada metade). A entrada pode trazer só os nomes das metades (`face_names`, transcritos da imagem oficial), e `transcribe_face_names` troca só a metade que está em inglês. Vale para a impressão de onde vem o texto (a mais nova com texto, `pick_printed`).
+- Adendo (02/12/2026): o Windseeker Centaur, da mesma promo (PHPR 3), entrou no banco com as cartas cuja impressão no arquivo do Oracle do Scryfall é só do MTGO (ADR 0025). O texto dele também é de 1995 ("não é virado quando participa de um ataque"), e entra só o nome, "Centauro Caçador do Vento"; a vigilância segue com a tradução não oficial.
 
 ## Consequências
 

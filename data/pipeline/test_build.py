@@ -6,7 +6,7 @@ from unittest import mock
 
 import build
 import faltam
-from build import face_supported, pw_faces, PW_FACE_MISMATCH, add_meld_data, case_supported, flip_supported, prototype_cost, prototype_reminders, prototype_supported, prototype_text, is_meld_result, meld_supported, own_faces, join_keyword_lines, leveler_level, leveler_supported, mutate_supported, restore_cost_keyword, FUSE_EN, add_fuse_reminders, fuse_supported, without_fuse, aftermath_supported, split_supported, swap_half_names, fix_ring_a, add_room_reminders, arena_entry, arena_name, arena_name_pt, half_names, en_face_of, room_reminder, room_supported, without_room_reminder, emblem_face, subtype_mismatches, line_key, mold, fill_mold, official_lines, official_types, translate_type, unofficial_faces, add_unofficial, says_all, ability_word_lines, arena_reminders, extract_hints, hint_reminder, refers_to_self, join_station, station_level, station_supported, adventure_supported, prepare_supported, class_supported, drop_level_marks, is_arena_marker, arena_symbols, balance_parens, borderless_supported, cites_alt_name, clean_rules, drop_invisible, drop_repeated_words, emblem_text, fix_glued_symbols, fix_arena_typos, fix_breaks, fix_spacing, flavor_key, frame_supported, is_intrinsic_mana, keep_earlier_flavor, mark_print_flavors, mark_text_flavor, print_flavor, pick_printed, print_row, real_image, printed_faces, printed_has_text, pw_costs, add_reminders, face_reminders, reminder_texts, saga_chapters, saga_supported, top_reminder, top_reminders, token_face_key, token_key, transcribe, type_group
+from build import in_paper, face_supported, pw_faces, PW_FACE_MISMATCH, add_meld_data, case_supported, flip_supported, prototype_cost, prototype_reminders, prototype_supported, prototype_text, is_meld_result, meld_supported, own_faces, join_keyword_lines, leveler_level, leveler_supported, mutate_supported, restore_cost_keyword, FUSE_EN, add_fuse_reminders, fuse_supported, without_fuse, aftermath_supported, split_supported, swap_half_names, fix_ring_a, add_room_reminders, arena_entry, arena_name, arena_name_pt, half_names, en_face_of, room_reminder, room_supported, without_room_reminder, emblem_face, subtype_mismatches, line_key, mold, fill_mold, official_lines, official_types, translate_type, unofficial_faces, add_unofficial, says_all, ability_word_lines, arena_reminders, extract_hints, hint_reminder, refers_to_self, join_station, station_level, station_supported, adventure_supported, prepare_supported, class_supported, drop_level_marks, is_arena_marker, arena_symbols, balance_parens, borderless_supported, cites_alt_name, clean_rules, drop_invisible, drop_repeated_words, emblem_text, fix_glued_symbols, fix_arena_typos, fix_breaks, fix_spacing, flavor_key, frame_supported, is_intrinsic_mana, keep_earlier_flavor, mark_print_flavors, mark_text_flavor, print_flavor, pick_printed, print_row, real_image, printed_faces, printed_has_text, pw_costs, add_reminders, face_reminders, reminder_texts, saga_chapters, saga_supported, top_reminder, top_reminders, token_face_key, token_key, transcribe, type_group
 
 
 class CitesAltName(unittest.TestCase):
@@ -1849,6 +1849,11 @@ class TraducaoNaoOficial(unittest.TestCase):
             "Target creature can't block this turn and becomes a Coward in addition to its other types until end of turn.",
         )
         self.assertEqual(line_key("Coward deals 1 damage to any target.", ["Coward"]), "~ deals 1 damage to any target.")
+        # antes de "target" o nome é o verbo (Exile, de Alliances): fica
+        self.assertEqual(
+            line_key("Exile target nonwhite attacking creature. You gain life equal to its toughness.", ["Exile"]),
+            "Exile target nonwhite attacking creature. You gain life equal to its toughness.",
+        )
         # no PT o "a" é preposição e o nome sai
         self.assertEqual(line_key("Previne todo o dano que seria causado a Leão Fulgente.", ["Leão Fulgente"], pt=True), "Previne todo o dano que seria causado a ~.")
 
@@ -2048,4 +2053,22 @@ class TraducaoNaoOficial(unittest.TestCase):
         t = {"name": "Teferi Emblem", "type_line": "Emblem — Teferi", "all_parts": [{"id": "x"}]}
         face = emblem_face(t, {"p": pw}, {"x": "p"})
         self.assertEqual((face["source"], face["type_pt"]), ("nao-oficial", "Emblema — Teferi"))
+
+
+class CartasDePapel(unittest.TestCase):
+    def test_carta_com_impressao_de_papel_entra_mesmo_com_a_do_oracle_so_digital(self) -> None:
+        # o bulk Oracle traz a Bayou pela impressão do Vintage Masters, só do MTGO (games: mtgo):
+        # pelo `games` dele, ela e mais de mil cartas legais no Commander ficavam fora do banco
+        bayou = {"oracle_id": "b", "name": "Bayou", "layout": "normal", "games": ["mtgo"]}
+        self.assertTrue(in_paper(bayou, {"b"}))
+        # só digital de verdade (Alchemy): nenhuma impressão de papel
+        self.assertFalse(in_paper({"oracle_id": "a", "name": "A-Bayou", "layout": "normal", "games": ["arena"]}, {"b"}))
+        # plano: só a impressão grande, fora de `load_prints`, e entra pelo `games`, como antes
+        self.assertTrue(in_paper({"oracle_id": "p", "name": "Naya", "layout": "planar", "games": ["paper"]}, {"b"}))
+        # dividida, com o oracle_id na face
+        split = {"name": "Fire // Ice", "layout": "split", "card_faces": [{"oracle_id": "f"}, {"oracle_id": "f"}]}
+        self.assertTrue(in_paper(split, {"f"}))
+        # fichas e séries de arte nunca entram por aqui
+        self.assertFalse(in_paper({"oracle_id": "t", "layout": "token"}, {"t"}))
+        self.assertFalse(in_paper({"oracle_id": "s", "layout": "art_series"}, {"s"}))
 

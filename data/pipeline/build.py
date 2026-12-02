@@ -2535,12 +2535,13 @@ def line_key(line: str, names: list[str | None], pt: bool = False) -> str:
     A linha do Oracle sem o lembrete e com o nome da carta trocado por "~" (o nome mais comprido
     primeiro). No inglês, depois de "a" ou "an" o nome é o de um tipo, não a carta: "becomes a
     Coward" no Coward // Killer fica, para sair "Covarde" e não o nome da carta. No PT (`pt`) o "a"
-    é preposição ("causado a Leão Fulgente") e o nome sempre sai.
+    é preposição ("causado a Leão Fulgente") e o nome sempre sai. Antes de "target" o nome é o
+    verbo, nunca a carta: "Exile target nonwhite attacking creature" no Exile, de Alliances.
     """
     s = _ANY_REMINDER.sub("", line).strip()
     article = "" if pt else r"(?<!\ba )(?<!\ban )"
     for n in sorted({n for n in names if n}, key=len, reverse=True):
-        s = re.sub(article + re.escape(n), "~", s)
+        s = re.sub(article + re.escape(n) + r"(?! target\b)", "~", s)
     return s
 
 
@@ -2827,7 +2828,23 @@ def add_unofficial(rows: list[dict], oracle: list[dict], reminders: dict[str, st
     return done
 
 
-def build(offline: bool) -> list[dict]:
+def in_paper(card: dict, paper: set[str]) -> bool:
+    """A carta entra se a impressão do bulk Oracle é de papel ou se ela tem outra impressão de
+    papel em inglês (`paper`, os oracle_id de `load_prints`). O bulk Oracle traz uma impressão só
+    por carta, e o `games` é o dela: nas duals, no Strip Mine, no Palinchron e em mais de mil
+    cartas da Reserved List e de Masters Edition, é a do Vintage Masters, só do MTGO, e elas
+    ficavam fora do banco, com impressões de papel e legais no Commander. Os planos, os
+    esquemas e os Vanguard só têm impressões grandes (`oversized`, fora de `load_prints`) e
+    continuam entrando pelo `games`."""
+    if card.get("layout") in {"art_series", "token", "double_faced_token", "emblem"}:
+        return False
+    if "paper" in card.get("games", []):
+        return True
+    oid = card["oracle_id"] if "oracle_id" in card else card["card_faces"][0]["oracle_id"]
+    return oid in paper
+
+
+def build(offline: bool, paper: set[str]) -> list[dict]:
     CACHE.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     arena = load_arena(offline)
@@ -2853,7 +2870,7 @@ def build(offline: bool) -> list[dict]:
     rows = []
     stats = {"arena": 0, "impresso": 0, "sem": 0}
     for card in oracle:
-        if "paper" not in card.get("games", []) or card.get("layout") in {"art_series", "token", "double_faced_token", "emblem"}:
+        if not in_paper(card, paper):
             continue
         name = card["name"]
         front_name = name.split(" // ")[0]
@@ -3125,8 +3142,9 @@ def main() -> None:
         ARENA_HINTS.write_text(json.dumps(hints, ensure_ascii=False, indent=0))
         log(f"{len(hints)} dicas do Arena em {ARENA_HINTS}")
         return
-    rows = build(args.offline)
+    # as impressões antes das cartas: entra a carta que tem uma de papel (ver `in_paper`)
     all_prints = load_prints(args.offline)
+    rows = build(args.offline, {p["oracle_id"] for p in all_prints})
     # fichas que cada carta cria, pelo oracle_id da ficha
     print_oracle = {p["id"]: p["oracle_id"] for p in all_prints}
     token_oids = set(TOKENS)
