@@ -235,6 +235,6 @@ describe("importDeck", () => {
   it("tira as marcas e as entidades do HTML", () => {
     expect(htmlText("<b>Sun&#x27;s</b> &amp; Moon&#39;s &quot;x&quot; &nbsp; &bogus; &#0;")).toBe("Sun's & Moon's \"x\" &bogus; &#0;");
     // a marca escrita com entidades não volta como marca
-    expect(htmlText("&lt;script&gt;alert(1)&lt;/script&gt; <scr<script>ipt>")).toBe("scriptalert(1)/script ipt");
+    expect(htmlText("&lt;script&gt;alert(1)&lt;/script&gt; <scr<b>ipt>x")).toBe("scriptalert(1)/script x");
   });
 });

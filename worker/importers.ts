@@ -63,8 +63,13 @@ const ENTITIES: Record<string, string> = { amp: "&", quot: '"', apos: "'", lt: "
  * texto nunca volta como marca.
  */
 export function htmlText(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, "")
+  // as marcas saem até não sobrar nenhuma: "<scr<b>ipt>" vira "<script>" depois de uma passada
+  let text = html;
+  for (let before = ""; before !== text;) {
+    before = text;
+    text = text.replace(/<[^<>]*>/g, "");
+  }
+  return text
     .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (all, code: string) => {
       if (code[0] !== "#") return ENTITIES[code.toLowerCase()] ?? all;
       const n = code[1] === "x" || code[1] === "X" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
