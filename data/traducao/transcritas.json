@@ -691,6 +691,10 @@
   "name": "Sewers of Estark",
   "printed_name": "Esgotos de Estark"
  },
+ "phpr/3": {
+  "name": "Windseeker Centaur",
+  "printed_name": "Centauro Caçador do Vento"
+ },
  "tsr/156": {
   "name": "Boom // Bust",
   "face_names": [
