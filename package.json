@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
-    "lucide-react": "^1.73.0",
+    "lucide-react": "^1.78.0",
     "onnxruntime-web": "1.31.1",
     "pdf-lib": "^1.17.1",
     "react": "^19.3.1",
