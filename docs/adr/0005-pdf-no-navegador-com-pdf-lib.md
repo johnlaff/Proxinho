@@ -14,3 +14,7 @@ O resultado precisa sair exatamente com 63 × 88 mm na impressora caseira ou na 
 
 - Privacidade e custo: nada sai do navegador.
 - Testes de unidade conferem que a grade cabe na área imprimível de cada papel.
+
+## Atualização (09/12/2026): nome do uso sem sangria
+
+Com a nova marca (ADR 0053), o uso sem sangria passou a se chamar "Dentro do sleeve" na interface ("A4 · dentro do sleeve · 300 dpi" na barra de impressão), e o acabamento foi para a janela "Impressão". O PDF não mudou: a mesma grade 3 × 3, as mesmas marcas de corte, a régua e o modo interno `sleeve` em `src/lib/pdf.ts`.

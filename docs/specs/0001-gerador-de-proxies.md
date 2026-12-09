@@ -20,17 +20,17 @@ Como jogador, quero colar a lista exportada de qualquer site para não digitar c
 - [x] Moxfield: tenta; se recusar, explica como copiar o texto.
 - [x] Link público do Scryfall, do TappedOut, do EDHREC (o deck médio, também pela página do comandante, e o de jogador) e do CubeCobra importa o deck, com o comandante e o sideboard e sem o maybeboard (desde 02/12/2026, ADR 0052).
 - [x] Link do MTGGoldfish, do Deckstats e da Liga Magic: explica como copiar a lista e colar.
-- [x] A lista importada fica na aba "Colar lista", com as seções.
+- [x] A lista importada fica no campo da lista, com as seções.
 - [x] Um cubo de mais de 500 cartas é achado inteiro (a lista colada também vai até 600 linhas).
 - [x] O servidor só acessa hosts da lista.
 
 ### H3. Buscar uma carta
 - [x] Autocompletar por nome em português ou inglês, sem acento, com teclado (setas, Enter, Esc).
 
-### H4. Revisar as folhas
-- [x] As cartas aparecem montadas em folhas de 9, na ordem de impressão, comandante primeiro.
-- [x] Cada carta mostra coleção e número e, quando não sai reescrita, uma etiqueta em texto.
-- [x] Um resumo conta quantas saem reescritas, com imagem oficial em PT ou em inglês (e por quê).
+### H4. Revisar as cartas
+- [x] As cartas aparecem montadas numa grade grande, na ordem de impressão, comandante primeiro, cada uma uma vez, com o número de cópias (desde 09/12/2026, ADR 0053; antes, em folhas de 9 na tela).
+- [x] Cada carta mostra o nome, a coleção, o número e o artista e, quando não é oficial, a etiqueta "Não oficial" ou "Em inglês", sempre com palavra e forma.
+- [x] Os filtros contam as cartas Oficiais, Não oficiais e Em inglês e mostram só as de uma etiqueta; a gaveta diz o motivo (por exemplo, a moldura que ainda não é reescrita).
 - [x] O pedido conta as cartas como o deck: a carta de duas faces conta uma vez, e as faces que vão para o papel aparecem ao lado ("100 cartas (101 faces)", desde 21/11/2026).
 - [x] Enquanto a rede neural prepara uma carta, a prévia diz a etapa (baixando, com a porcentagem; preparando; apagando o inglês). Se ela travar ou falhar no navegador, a carta não fica presa: sai do jeito simples ou na original, e a gaveta diz por quê (desde 19/11/2026).
 - [x] A carta que espera a rede neural aparece em português em poucos segundos (rascunho) e troca sozinha pela acabada; a prévia diz a parte e o tempo que falta ("Acabamento: parte 2 de 3, cerca de 35 s"), as outras cartas não esperam por ela, a carta aberta na gaveta passa na frente e o PDF diz qual carta está no acabamento. Quando a rede neural não roda, a etiqueta diz isso, e não que a moldura não é reescrita (ADR 0013, 19/11/2026). A gaveta diz se o acabamento roda na placa de vídeo ou no processador, e por quê (ADR 0014).
@@ -41,7 +41,7 @@ Como jogador, quero colar a lista exportada de qualquer site para não digitar c
 - [x] Mudar a quantidade (1 a 99), tirar do pedido e ver no tamanho real.
 
 ### H6. Baixar o PDF
-- [x] A4 ou Carta; "na frente da carta" (sem sangria, opção −0,5 mm) ou "carta inteira" (com sangria).
+- [x] A4 ou Carta; "dentro do sleeve" (sem sangria, opção −0,5 mm) ou "carta inteira" (com sangria), na janela "Impressão".
 - [x] Qualidade padrão (300 dpi) ou alta (480 dpi).
 - [x] Marcas de corte, régua de 5 cm e aviso de imprimir em tamanho real em toda página.
 - [x] Progresso visível; gerado no navegador, ou já pronto do servidor.
@@ -53,12 +53,12 @@ Como jogador, quero colar a lista exportada de qualquer site para não digitar c
 - [x] Sem tradução oficial nem não oficial, a carta sai em inglês e a interface diz.
 - [x] A explicação das palavras-chave (o lembrete entre parênteses) sai onde a carta física tem, ou seja, onde o Oracle traz, com o texto oficial das cartas impressas em PT; a que nunca saiu impressa em PT vem da explicação oficial que o Arena mostra ao lado da carta, quando ela diz o mesmo que a carta (ADRs 0018 e 0021).
 - [x] O flavor sai em cada arte que o tem na carta física, com a tradução oficial da versão do Arena daquela arte (a fala da Sra. Margarida na Birds of Paradise da BLC; 3.878 artes desde 21/11/2026).
-- [x] Se o motor não reconhece a moldura de uma impressão e ela sai na imagem original, a etiqueta, a legenda e o resumo dizem que sai em inglês.
+- [x] Se o motor não reconhece a moldura de uma impressão e ela sai na imagem original, a etiqueta, os filtros e a gaveta dizem que sai em inglês.
 - [x] Aviso de conteúdo de fã no site e no PDF; nenhuma marca da Wizards como marca do produto.
 
 ## Requisitos não funcionais
 
-- WCAG 2.2 AA: contraste, foco visível, alvos de 44 px, nada só por cor, leitor de tela nas abas, busca e gaveta.
+- WCAG 2.2 AA nos temas claro e escuro: contraste, foco visível, alvos de 44 px, nada só por cor, leitor de tela nos passos, na busca, nos filtros, na gaveta e na janela da impressão.
 - Funciona no celular (a partir de 360 px) e no desktop.
 - Primeira tela com menos de 100 KB de JavaScript comprimido além do React; o gerador de PDF carrega só quando pedido.
 - Nenhum dado pessoal coletado.
@@ -67,11 +67,11 @@ Como jogador, quero colar a lista exportada de qualquer site para não digitar c
 
 Molduras além da 2015 normal (a de 2003 entrou em 21/11/2026, H14; a antiga, em 25/11/2026, H18), edição manual do texto, tradução não oficial (entrou em 21/11/2026, H15), fichas. Ver [roadmap](../roadmap.md).
 
-Entregue depois da v1 (17/11/2026): cartas de duas faces (frente e verso lado a lado na folha e no PDF) e planeswalkers reescritos, com a caixa translúcida preenchida por rede neural (ADRs 0007 e 0008). Em 19/11/2026: artes sem borda na moldura padrão, com o nome de crossover mantido no alto e o nome em PT na linha de baixo, e a sangria do PDF com a própria arte (ADR 0012). Em 20/11/2026: Sagas na moldura padrão (ADR 0016) e Aventuras na moldura de livro (ADR 0017). Em 25/11/2026: a faixa de baixo das cartas modais em PT (ADR 0029) e as faixas dos planeswalkers do tamanho do texto em PT (ADR 0030), e a moldura antiga (ADR 0031).
+Entregue depois da v1 (17/11/2026): cartas de duas faces (frente e verso lado a lado na grade e no PDF) e planeswalkers reescritos, com a caixa translúcida preenchida por rede neural (ADRs 0007 e 0008). Em 19/11/2026: artes sem borda na moldura padrão, com o nome de crossover mantido no alto e o nome em PT na linha de baixo, e a sangria do PDF com a própria arte (ADR 0012). Em 20/11/2026: Sagas na moldura padrão (ADR 0016) e Aventuras na moldura de livro (ADR 0017). Em 25/11/2026: a faixa de baixo das cartas modais em PT (ADR 0029) e as faixas dos planeswalkers do tamanho do texto em PT (ADR 0030), e a moldura antiga (ADR 0031).
 
 ### H8. Fichas (entregue em 17/11/2026, ADR 0009)
 Como jogador, quero imprimir as fichas que o meu deck cria, em português, junto com as cartas.
-- [x] O resumo do pedido lista as fichas que as cartas criam e ainda não estão no pedido, com P/R e cor, e adiciona uma ou todas.
+- [x] A revisão lista as fichas que as cartas criam e ainda não estão no pedido, com P/R e cor, e adiciona uma ou todas.
 - [x] A seção "Tokens"/"Fichas" da lista e a busca também adicionam fichas.
 - [x] A ficha sai com nome, tipo e texto oficiais do Arena; sem tradução, sai em inglês com a etiqueta de sempre.
 - [x] As fichas vão para o fim das folhas.
@@ -166,7 +166,7 @@ Como jogador, quero imprimir em português as artes da moldura de 2003 a 2014, i
 Como jogador, quero imprimir em português as cartas que nunca saíram em PT, sabendo que a tradução não é oficial.
 - [x] A carta sem texto oficial em PT sai em português quando todas as linhas dela têm tradução: a linha que já saiu igual numa carta oficial vem igual, a que só muda nos números segue o molde da oficial e o resto foi traduzido no padrão do Arena.
 - [x] O nome fica em inglês, salvo quando existe o nome impresso em PT, e não há flavor.
-- [x] A carta leva a etiqueta "PT não oficial" na folha, a legenda "não oficial", "Tradução não oficial" na escolha da arte, a explicação na gaveta e a linha "Reescrita com tradução não oficial" no resumo.
+- [x] A carta leva a etiqueta "Não oficial" na grade e na gaveta, com o filtro "Não oficiais", "Não oficial" na escolha da arte e a explicação na gaveta (até 09/12/2026, "PT não oficial" na folha e uma linha no resumo; ADR 0053).
 - [x] Quando existe a imagem oficial em PT, ela é a escolha padrão; e quando o Arena ou uma impressão em PT trouxer a carta, o texto oficial entra no lugar sozinho.
 - [x] Se falta a tradução de uma linha ou do tipo, a carta sai em inglês, como antes.
 
@@ -180,10 +180,10 @@ Como jogador, quero o texto oficial das cartas que saíram em PT mesmo quando o 
 Como jogador, quero que o pedido revisado continue lá quando eu voltar, mandar o mesmo pedido a um amigo e corrigir um nome errado sem refazer a lista.
 - [x] O pedido volta como estava ao recarregar ou reabrir o navegador: as cartas, as quantidades, as artes escolhidas (inclusive a imagem oficial em PT), as fichas e os nomes não encontrados, com o aviso "Seu último pedido voltou como você deixou.".
 - [x] "Começar outro pedido" apaga o pedido e a lista colada, com "Desfazer".
-- [x] "Copiar link do pedido" copia um link com o pedido inteiro (no celular, abre o compartilhar do sistema); quem abre recebe as mesmas cartas e artes, e a lista na aba "Colar lista". O pedido vai depois do `#` e nunca chega ao servidor. Link cortado ou alterado dá um aviso e não apaga o pedido guardado.
+- [x] "Copiar link do pedido" copia um link com o pedido inteiro (no celular, abre o compartilhar do sistema); quem abre recebe as mesmas cartas e artes, e a lista no campo da lista. O pedido vai depois do `#` e nunca chega ao servidor. Link cortado ou alterado dá um aviso e não apaga o pedido guardado.
 - [x] A linha com coleção e número acha a impressão pedida mesmo entre fichas de mesmo nome e em cartas com mais de 80 impressões.
 - [x] Cada nome não encontrado mostra até três cartas parecidas ("Você quis dizer…?": erro de digitação, nome pela metade, palavras do nome); tocar numa põe a carta no pedido com a quantidade da linha e corrige o nome na lista colada.
-- [x] Cada linha da legenda do resumo filtra a prova pelas cartas daquele resultado (por exemplo, só as que saem em inglês); as folhas filtradas dizem "Filtro" e o PDF continua com todas.
+- [x] Os filtros (Todas, Oficiais, Não oficiais, Em inglês) mostram na grade só as cartas daquela etiqueta (por exemplo, só as que saem em inglês); um aviso diz que o PDF continua com todas (desde 09/12/2026, ADR 0053; antes, a legenda do resumo filtrava as folhas).
 
 ### H18. Moldura antiga (entregue em 25/11/2026, ADR 0031)
 Como jogador, quero imprimir em português as artes da moldura antiga (Mirage a Scourge, as edições básicas de 5ª a 7ª e as reimpressões retrô), inclusive das cartas que só têm arte nela.
@@ -277,7 +277,16 @@ Como jogador, quero imprimir em português os planeswalkers de transformar, como
 
 ### H31. Imagens para gráfica (entregue em 02/12/2026, ADR 0051)
 Como jogador, quero mandar imprimir as proxies numa gráfica de cartas, como a MakePlayingCards, sem montar cada carta à mão no site dela.
-- [x] "Baixar imagens para gráfica (ZIP)" entrega cada face numa imagem com 1/8 de polegada de sangria, acima do mínimo da MakePlayingCards, na qualidade escolhida, com o nome da carta em PT no arquivo e a frente e o verso das de duas faces.
+- [x] "Imagens para gráfica (ZIP)" entrega cada face numa imagem com 1/8 de polegada de sangria, acima do mínimo da MakePlayingCards, na qualidade escolhida, com o nome da carta em PT no arquivo e a frente e o verso das de duas faces.
 - [x] A sangria tem a cor da borda medida na carta; nas sem borda, continua a arte, sem emenda nem filete escuro no corte; os cantos arredondados não deixam preto na sangria.
 - [x] O ZIP traz o pedido do MPC Autofill, com cada cópia, o verso das de duas faces na mesma carta e um verso neutro do Proxinho nas outras (mais de um pedido acima de 612 cartas), e um LEIA-ME com o aviso de conteúdo de fã, os passos e a lista das cartas.
 - [x] O PDF continua igual, e as cartas guardadas e as do servidor continuam valendo.
+
+### H32. A edição brasileira (entregue em 09/12/2026, ADR 0053)
+Como jogador, quero entender em segundos o que o site faz, conferir as cartas grandes e chegar ao PDF sem procurar onde fica cada coisa, de dia ou de noite.
+- [x] A marca é "A edição brasileira de qualquer carta.", com o símbolo das duas cartas (a da frente em amarelo-ipê) e o nome Proxinho, no site, nos ícones do app, na prévia do link e no verso das imagens para gráfica.
+- [x] Os passos Lista › Revisão › Impressão ficam à vista no topo, com o passo atual marcado; "Lista" abre a lista inteira e "Impressão" abre a janela do acabamento.
+- [x] A tela inicial tem um campo só para a lista ou o link do deck e três cartas de exemplo montadas na hora.
+- [x] Na revisão, tocar numa carta abre a gaveta (encaixada ao lado da grade no computador largo) com Português | Original em inglês, as artes, as cópias e o motivo da etiqueta; a barra presa ao pé tem a contagem, o acabamento e "Baixar PDF".
+- [x] Tema claro e escuro: o do sistema, ou o escolhido no botão do topo, que fica guardado e vale antes da página aparecer, sem piscar.
+- [x] O desenho das cartas, o PDF e as imagens para gráfica não mudam (o resumo do código que desenha é o mesmo).

@@ -5,23 +5,46 @@ import type { NeuralProgress } from "./preview";
 
 /** Como cada resultado aparece escrito na interface (nunca só pela cor). */
 export const OUTCOME_LABEL: Record<Outcome, string> = {
-  reescrita: "Reescrita em português",
-  "nao-oficial": "Reescrita com tradução não oficial",
-  "imagem-pt": "Imagem oficial em português",
+  reescrita: "Oficial: texto oficial em português",
+  "nao-oficial": "Não oficial: tradução feita no padrão do Arena",
+  "imagem-pt": "Oficial: imagem impressa em português",
   "sem-traducao": "Em inglês: ainda sem tradução oficial",
   moldura: "Em inglês: esta moldura ainda não é reescrita",
   apagador: "Em inglês: o apagador de texto não rodou neste navegador",
 };
 
-/** O filtro da prova pela legenda: "Só as cartas ainda sem tradução oficial". */
-export const OUTCOME_FILTER: Record<Outcome, string> = {
-  reescrita: "reescritas em português",
-  "nao-oficial": "com a tradução não oficial",
-  "imagem-pt": "com a imagem oficial em português",
-  "sem-traducao": "ainda sem tradução oficial",
-  moldura: "em molduras ainda não reescritas",
-  apagador: "em que o apagador de texto não rodou",
+/**
+ * As três etiquetas da Edição Brasileira (ADR 0053): oficial (o texto oficial escrito na arte ou a
+ * imagem impressa em PT), não oficial (ADR 0025) e em inglês (os três motivos de sair na original).
+ * São também os filtros da revisão; o motivo de cada carta fica em `OUTCOME_LABEL`, na gaveta.
+ */
+export type Label = "oficial" | "nao-oficial" | "ingles";
+
+export const LABEL_OF: Record<Outcome, Label> = {
+  reescrita: "oficial",
+  "imagem-pt": "oficial",
+  "nao-oficial": "nao-oficial",
+  "sem-traducao": "ingles",
+  moldura: "ingles",
+  apagador: "ingles",
 };
+
+/** A etiqueta curta (na carta) e o nome do filtro. */
+export const LABEL_SHORT: Record<Label, string> = { oficial: "Oficial", "nao-oficial": "Não oficial", ingles: "Em inglês" };
+export const FILTER_LABEL: Record<Label, string> = { oficial: "Oficiais", "nao-oficial": "Não oficiais", ingles: "Em inglês" };
+/** O aviso do filtro: "Mostrando só as cartas que saem em inglês". */
+export const FILTER_NOTE: Record<Label, string> = {
+  oficial: "com o texto oficial em português",
+  "nao-oficial": "com a tradução não oficial",
+  ingles: "que saem em inglês",
+};
+
+/** Quantas cartas (como no deck) há em cada etiqueta, pelas contas de `countOutcomes`. */
+export function countLabels(counts: Record<Outcome, number>): Record<Label, number> {
+  const out: Record<Label, number> = { oficial: 0, "nao-oficial": 0, ingles: 0 };
+  for (const k of Object.keys(counts) as Outcome[]) out[LABEL_OF[k]] += counts[k];
+  return out;
+}
 
 /** Tempo que falta, por extenso e arredondado: "alguns segundos", "cerca de 40 s", "cerca de 2 min". */
 export function formatEta(ms: number): string {

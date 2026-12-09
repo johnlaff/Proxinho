@@ -40,3 +40,7 @@ E, ao conferir um cubo de 515 cartas no site no ar, o `/api/resolve` respondeu 5
 - Os nomes ficam até uma hora atrás dos dados do dia, como as sugestões já ficavam. A carta que entra no banco nesse meio-tempo aparece como não encontrada até o Worker ler os nomes de novo.
 - A leitura depende de endereços que os sites não documentam (a exportação do Scryfall, o widget do TappedOut, o JSON do EDHREC): se um deles mudar, a importação daquele site cai na mensagem de erro. Os testes cobrem a leitura, com respostas no formato que cada site deu, não os sites.
 - A conferir depois de publicar: se os sites respondem ao Worker como responderam daqui (o Cloudflare pode tratar de outro jeito o pedido que sai de outro Worker).
+
+## Atualização (09/12/2026): o campo da lista
+
+Com a nova marca (ADR 0053), as abas "Colar lista" e "Link do deck" viraram um campo só, "Lista ou link do deck", que reconhece o link colado. A lista importada volta nele, e a mensagem dos sites que recusam robôs diz para colar a lista ali.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeLines, parseDecklist, renameInList } from "../../src/lib/decklist";
+import { deckLink, mergeLines, parseDecklist, renameInList } from "../../src/lib/decklist";
 
 describe("parseDecklist", () => {
   it("lê o formato simples do MTGO", () => {
@@ -93,5 +93,19 @@ describe("renameInList", () => {
 
   it("não mexe em cabeçalhos com o mesmo texto", () => {
     expect(renameInList("Deck\n1 Deck", "Deck", "Decree of Pain")).toBe("Deck\n1 Decree of Pain");
+  });
+});
+
+describe("deckLink", () => {
+  it("reconhece um link sozinho no campo da lista (ADR 0053)", () => {
+    expect(deckLink("https://archidekt.com/decks/123/kona")).toBe("https://archidekt.com/decks/123/kona");
+    expect(deckLink("  http://tappedout.net/mtg-decks/x/ \n")).toBe("http://tappedout.net/mtg-decks/x/");
+    expect(deckLink("www.moxfield.com/decks/abc")).toBe("https://www.moxfield.com/decks/abc");
+  });
+
+  it("uma lista, mesmo com um link no meio, continua sendo lista", () => {
+    expect(deckLink("1 Sol Ring")).toBeNull();
+    expect(deckLink("1 Sol Ring\nhttps://archidekt.com/decks/123")).toBeNull();
+    expect(deckLink("")).toBeNull();
   });
 });

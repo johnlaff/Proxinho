@@ -133,7 +133,7 @@ export function orderToText(entries: Entry[], missing: MissingLine[] = []): stri
   return out.join("\n");
 }
 
-/** Um deck importado por link como lista, por seção, para a aba "Colar lista". */
+/** Um deck importado por link como lista, por seção, para o campo da lista. */
 export function deckText(cards: { quantity: number; name: string; set?: string; number?: string; section: Section }[]): string {
   const out: string[] = [];
   for (const section of SECTIONS) {

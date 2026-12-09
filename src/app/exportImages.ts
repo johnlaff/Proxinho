@@ -25,35 +25,36 @@ export function faceName(entry: Entry, side: Side, twoSided: boolean): string {
 }
 
 /**
- * O verso comum das cartas de uma face: a marca de registro do Proxinho em ciano sobre a tinta
- * preta, com um filete. Neutro de propósito: não imita o verso oficial.
+ * O verso comum das cartas de uma face: o símbolo do Proxinho (src/components/Mark.tsx, ADR 0053)
+ * sobre a mesa, com um filete. Neutro de propósito: não imita o verso oficial.
  */
 export async function plainBack(width: number, height: number): Promise<Blob> {
   const { canvas, ctx } = canvasOf(width, height);
-  ctx.fillStyle = "#111418";
+  ctx.fillStyle = "#0a110e";
   ctx.fillRect(0, 0, width, height);
   const inset = width * 0.09;
-  ctx.strokeStyle = "#3a4450";
+  ctx.strokeStyle = "#303b36";
   ctx.lineWidth = width * 0.006;
   ctx.beginPath();
   ctx.roundRect(inset, inset, width - 2 * inset, height - 2 * inset, width * 0.035);
   ctx.stroke();
-  // a marca de registro (src/components/RegMark.tsx), com 32 unidades de lado
-  const unit = (width * 0.36) / 32;
+  // o símbolo, com 48 unidades de lado: a carta original em contorno e a brasileira em ipê
+  const unit = (width * 0.42) / 48;
   ctx.save();
-  ctx.translate(width / 2 - 16 * unit, height / 2 - 16 * unit);
+  ctx.translate(width / 2 - 24 * unit, height / 2 - 24 * unit);
   ctx.scale(unit, unit);
-  ctx.strokeStyle = ctx.fillStyle = "#0086c9";
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#f7f6f0";
+  ctx.lineWidth = 3.2;
   ctx.beginPath();
-  ctx.arc(16, 16, 9, 0, 2 * Math.PI);
-  ctx.moveTo(16, 1);
-  ctx.lineTo(16, 31);
-  ctx.moveTo(1, 16);
-  ctx.lineTo(31, 16);
+  ctx.roundRect(17, 3, 24, 33.6, 3.6);
   ctx.stroke();
+  ctx.fillStyle = "#f8cc2f";
   ctx.beginPath();
-  ctx.arc(16, 16, 4, 0, 2 * Math.PI);
+  ctx.roundRect(7, 11.4, 24, 33.6, 3.6);
+  ctx.fill();
+  ctx.fillStyle = "#0a110e";
+  ctx.beginPath();
+  ctx.roundRect(10.6, 30.4, 16.8, 10.6, 1.4);
   ctx.fill();
   ctx.restore();
   return encode(canvas, "image/png");

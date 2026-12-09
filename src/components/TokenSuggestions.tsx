@@ -1,8 +1,7 @@
 /**
- * Fichas e emblemas que o deck cria: aparecem no resumo do pedido para a pessoa escolher
+ * Fichas e emblemas que o deck cria: aparecem ao lado da revisão para a pessoa escolher
  * quais imprimir, uma de cada (a quantidade muda depois, como nas cartas).
  */
-import { Plus } from "lucide-react";
 import type { Resolved } from "../app/api";
 import { hasPtText, isEmblem, tokenDetails } from "../app/model";
 
@@ -17,10 +16,10 @@ export function TokenSuggestions({ tokens, onAdd, onDismiss }: Props) {
   const emblems = tokens.some((t) => t.card && isEmblem(t.card));
   return (
     <section className="tokens" aria-labelledby="tokens-title">
-      <h2 id="tokens-title" className="section-title">
+      <h2 id="tokens-title" className="tokens-title">
         {emblems ? "Fichas e emblemas que o deck cria" : "Fichas que o deck cria"}
       </h2>
-      <p className="hint">Escolha as que quer imprimir. Elas entram com uma cópia cada, no fim das folhas.</p>
+      <p className="hint">Elas entram com uma cópia cada, no fim das folhas.</p>
       <ul className="token-list">
         {tokens.map((t) => {
           const card = t.card!;
@@ -37,32 +36,27 @@ export function TokenSuggestions({ tokens, onAdd, onDismiss }: Props) {
               </span>
               <button
                 type="button"
-                className="icon-btn"
+                className="btn btn--soft btn--small token-add"
                 onClick={() => onAdd([t])}
                 aria-label={
                   isEmblem(card)
-                    ? `Adicionar o ${card.name_pt ?? card.name_en}`
-                    : `Adicionar a ficha ${card.name_pt ?? card.name_en} ${tokenDetails(card)}`
+                    ? `Incluir o ${card.name_pt ?? card.name_en}`
+                    : `Incluir a ficha ${card.name_pt ?? card.name_en} ${tokenDetails(card)}`
                 }
               >
-                <Plus size={20} aria-hidden="true" />
+                Incluir
               </button>
             </li>
           );
         })}
       </ul>
       <div className="token-actions">
-        <button type="button" className="btn btn--primary btn--small" onClick={() => onAdd(tokens)}>
-          <Plus size={17} aria-hidden="true" />
-          {tokens.length === 1
-            ? emblems
-              ? "Adicionar o emblema"
-              : "Adicionar a ficha"
-            : emblems
-              ? `Adicionar todos (${tokens.length})`
-              : `Adicionar as ${tokens.length} fichas`}
-        </button>
-        <button type="button" className="btn btn--quiet btn--small" onClick={onDismiss}>
+        {tokens.length > 1 && (
+          <button type="button" className="btn btn--soft btn--small" onClick={() => onAdd(tokens)}>
+            {emblems ? `Incluir todos (${tokens.length})` : `Incluir as ${tokens.length} fichas`}
+          </button>
+        )}
+        <button type="button" className="link-btn" onClick={onDismiss}>
           Agora não
         </button>
       </div>

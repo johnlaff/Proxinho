@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { browserGpu, formatEta, neuralLine, neuralWhere, OUTCOME_LABEL } from "../../src/app/labels";
+import { browserGpu, countLabels, formatEta, LABEL_OF, LABEL_SHORT, neuralLine, neuralWhere, OUTCOME_LABEL } from "../../src/app/labels";
 import {
   buildOrder,
   countOutcomes,
@@ -243,7 +243,8 @@ describe("outcomeOf", () => {
     const unofficial = { ...base, card: card({ source: "nao-oficial" }) };
     expect(outcomeOf(unofficial)).toBe("nao-oficial");
     expect(countOutcomes([unofficial, base])).toMatchObject({ reescrita: 2, "nao-oficial": 2 });
-    expect(OUTCOME_LABEL["nao-oficial"]).toBe("Reescrita com tradução não oficial");
+    expect(OUTCOME_LABEL["nao-oficial"]).toBe("Não oficial: tradução feita no padrão do Arena");
+    expect(LABEL_SHORT[LABEL_OF["nao-oficial"]]).toBe("Não oficial");
     // moldura sem suporte e imagem PT continuam como nas outras
     expect(outcomeOf({ ...unofficial, choice: { kind: "print", printId: "b" } })).toBe("moldura");
     expect(outcomeOf({ ...unofficial, choice: { kind: "pt" } })).toBe("imagem-pt");
@@ -267,6 +268,20 @@ describe("outcomeOf", () => {
     expect(outcomeOf(base, misses)).toBe("apagador");
     expect(countOutcomes([base], misses)).toMatchObject({ reescrita: 0, moldura: 0, apagador: 2 });
     expect(OUTCOME_LABEL.apagador).toBe("Em inglês: o apagador de texto não rodou neste navegador");
+  });
+
+  it("as três etiquetas da Edição Brasileira juntam os resultados (ADR 0053)", () => {
+    // a imagem impressa em PT também é oficial; os três motivos de sair na original são "Em inglês"
+    expect(LABEL_OF).toEqual({
+      reescrita: "oficial",
+      "imagem-pt": "oficial",
+      "nao-oficial": "nao-oficial",
+      "sem-traducao": "ingles",
+      moldura: "ingles",
+      apagador: "ingles",
+    });
+    const counts = countOutcomes([base, { ...base, key: "b", choice: { kind: "pt" } }], new Set([missKey("a", 0)]));
+    expect(countLabels(counts)).toEqual({ oficial: 2, "nao-oficial": 0, ingles: 2 });
   });
 });
 

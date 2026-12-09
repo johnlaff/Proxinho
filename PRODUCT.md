@@ -13,14 +13,14 @@ Delegated: o João pediu "stack recomendada" e autorizou adaptar a arquitetura. 
 ## Users
 
 Jogadores brasileiros de Magic: The Gathering, principalmente de Commander, que:
-- têm cartas físicas em inglês e querem jogar com o deck "100% em português" pondo um proxy traduzido na frente da carta original, dentro do sleeve;
+- têm cartas físicas em inglês e querem jogar com o deck "100% em português" pondo um proxy traduzido sobre a carta original, dentro do sleeve;
 - estão começando (muitos aprenderam no Arena em português) e não leem inglês, ou jogam com família e amigos que não leem;
 - querem uma arte específica que nunca saiu impressa em português.
 Situação de uso: montando ou atualizando um deck no computador ou no celular, com a lista já pronta em outro site (Archidekt, Moxfield, Liga Magic), e depois imprimindo em casa ou numa copiadora.
 
 ## Product Purpose
 
-Pegar qualquer carta, em qualquer arte, e entregar um PDF pronto para imprimir no tamanho exato de uma carta de Magic (63 × 88 mm), com nome, tipo e texto oficiais em português. Sucesso: a pessoa cola a lista, revisa e baixa o PDF em poucos minutos, e a carta impressa fica indistinguível da original quando vista dentro do sleeve.
+Pegar qualquer carta, em qualquer arte, e entregar um PDF pronto para imprimir no tamanho exato de uma carta de Magic (63 × 88 mm), com nome, tipo e texto oficiais em português. Sucesso: a pessoa cola a lista, confere a edição brasileira das cartas e baixa o PDF em poucos minutos, e a carta impressa fica indistinguível da original quando vista dentro do sleeve.
 
 ## Positioning
 
@@ -30,7 +30,7 @@ Pegar qualquer carta, em qualquer arte, e entregar um PDF pronto para imprimir n
 
 - Listas chegam coladas (formatos MTGO, Arena, Moxfield, Archidekt, Liga Magic) ou por link (Archidekt, Scryfall, TappedOut, EDHREC e CubeCobra; Moxfield, MTGGoldfish, Deckstats e Liga Magic bloqueiam leitura por terceiros).
 - Impressão em impressora caseira ou copiadora, papel sulfite 75–90 g ou couché 115 g, corte com tesoura ou guilhotina.
-- A folha impressa vai na frente da carta original dentro do sleeve (de preferência com sleeve interno).
+- A carta impressa e recortada vai sobre a carta original, dentro do sleeve (de preferência com sleeve interno).
 - Vocabulário da comunidade: "proxy", "sleeve", "deck", "comandante", "arte", "impressão", "coleção".
 
 ## Capabilities and Constraints
@@ -43,9 +43,10 @@ Pegar qualquer carta, em qualquer arte, e entregar um PDF pronto para imprimir n
 
 ## Brand Commitments
 
-- Nome: Proxinho (escolhido pelo João). Projeto brasileiro: linguagem do Brasil, sem referências a Portugal.
+- Nome: Proxinho (escolhido pelo João), escrito com P maiúsculo. Projeto brasileiro: linguagem do Brasil, sem referências a Portugal.
+- Marca (aprovada em 09/12/2026, ADR 0053): "A edição brasileira de qualquer carta." O símbolo são duas cartas sobrepostas, a de trás em contorno e a da frente em amarelo-ipê; temas claro (papel) e escuro (mesa). Nunca o mote "na frente da carta", que o João recusou.
 - Não usar "Magic", "MTG" nem logos da Wizards como marca do produto.
-- Copy em português do Brasil, leve e direto, com o jargão da comunidade.
+- Copy em português do Brasil, formal e direta, na voz da Edição Brasileira ("Montar as cartas", "Confira a grafia"), com o jargão da comunidade. A origem do texto sempre numa das três etiquetas: Oficial, Não oficial, Em inglês.
 
 ## Evidence on Hand
 

@@ -4,7 +4,7 @@
  * - Carta: 63 × 88 mm (tamanho oficial de Magic).
  * - Folha A4 (210 × 297 mm) ou Carta (215,9 × 279,4 mm), 3 × 3 cartas.
  * - Modo "sleeve": sem sangria, cartas encostadas, marcas de corte nas bordas.
- *   Opção de reduzir 0,5 mm para a folha entrar fácil na frente da carta.
+ *   Opção de reduzir 0,5 mm para a folha entrar fácil no sleeve, sobre a carta original.
  * - Modo "carta completa": sangria (2 mm na A4, 1 mm na Carta) para cortar
  *   sem filete branco, com marcas de corte no tamanho final. A sangria é
  *   pequena de propósito: impressoras caseiras não imprimem nos últimos ~4 mm.

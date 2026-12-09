@@ -131,7 +131,7 @@ describe("importDeck", () => {
     serve(() => new Response("<!DOCTYPE html><title>Just a moment...</title>", { status: 403, headers: { "content-type": "text/html" } }));
     await expect(importDeck("https://tappedout.net/mtg-decks/algum/")).rejects.toMatchObject({
       status: 422,
-      message: expect.stringContaining("cole na aba “Colar lista”"),
+      message: expect.stringContaining("cole no campo “Lista ou link do deck”"),
     });
   });
 
@@ -206,14 +206,17 @@ describe("importDeck", () => {
       "https://www.ligamagic.com.br/?view=dks/deck&id=1000000",
       "https://moxfield.com/decks/abc",
     ]) {
-      await expect(importDeck(link)).rejects.toMatchObject({ status: 422, message: expect.stringContaining("cole na aba “Colar lista”") });
+      await expect(importDeck(link)).rejects.toMatchObject({
+        status: 422,
+        message: expect.stringContaining("cole no campo “Lista ou link do deck”"),
+      });
     }
     // só o Moxfield é tentado: ele recusa hoje, mas a resposta pode mudar
     expect(urls).toEqual(["https://api2.moxfield.com/v3/decks/all/abc"]);
     await expect(importDeck("https://exemplo.com/deck/1")).rejects.toMatchObject({
       status: 400,
       message:
-        "Importamos links do Archidekt, do Scryfall, do TappedOut, do EDHREC e do CubeCobra. De outros sites, copie a lista e cole na aba “Colar lista”.",
+        "Importamos links do Archidekt, do Scryfall, do TappedOut, do EDHREC e do CubeCobra. De outros sites, copie a lista e cole no campo “Lista ou link do deck”.",
     });
   });
 

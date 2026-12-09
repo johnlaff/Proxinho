@@ -143,3 +143,10 @@ export function renameInList(text: string, from: string, to: string): string {
     })
     .join("\n");
 }
+
+/** O texto do campo é só um link? ("https://archidekt.com/decks/…" ou "www.…", numa linha.) */
+export function deckLink(text: string): string | null {
+  const t = text.trim();
+  if (!/^(https?:\/\/|www\.)\S+$/i.test(t)) return null;
+  return t.startsWith("www.") ? `https://${t}` : t;
+}

@@ -655,6 +655,15 @@ O PDF serve à impressora de casa. Quem quer as proxies com cara de carta manda 
 
 A escolha (ADR 0051): um ZIP com cada face em JPEG com a sangria, um verso neutro, o pedido do MPC Autofill apontando para as imagens da própria pasta e um LEIA-ME. O envio à gráfica fica com a pessoa, pelo programa deles.
 
+## A nova marca e a interface (09/12/2026)
+
+O João pediu um rebranding completo, com várias propostas antes de mexer no site. Foram três caminhos num canvas, cada um com a marca, a tela do computador e a do celular, e a mesma base de experiência (os três passos, o campo único, a grade grande, a barra fixa, a gaveta com a comparação e os dois temas). Ele escolheu o visual de um com o texto de outro, e a proposta única foi aprovada no mesmo dia (ADR 0053).
+
+- **Tema sem piscar.** A página só pode aparecer no tema certo se ele for posto antes da primeira pintura, por um script bloqueante no `<head>` que lê a escolha guardada e, sem ela, o `prefers-color-scheme` ([sveltepress, "anti-FOWT"](https://sveltepress.github.io/sveltepress/blog-demo/posts/dark-mode-anti-fowt/)); a leitura do `localStorage` fica num `try`, porque ele pode recusar em janelas privadas. O CSP do Proxinho (`script-src 'self'`) recusa script embutido, então o script é um arquivo do site (`public/tema.js`). A meta `color-scheme` com os dois valores faz o navegador desenhar campos e barras de rolagem no tema certo ([web.dev, "color-scheme"](https://web.dev/articles/color-scheme)); o `theme-color` ganha uma meta por tema, com `media`, e o script troca as duas quando a pessoa escolhe.
+- **Contraste.** Cada par de cores foi medido pela fórmula do WCAG nos dois temas. No claro: texto sobre o papel 15,9:1, tinta 3 6,0 a 7,8:1, tinta sobre o ipê 11,2:1, mesa sobre o coral 7,8:1, perigo sobre o papel 6,2:1, borda dos campos 3,5:1. No escuro: texto sobre a mesa 17,6:1, apagado 5,3 a 6,7:1, mesa sobre o ipê e ipê sobre a mesa 12,4:1, coral sobre a mesa 7,8:1, borda dos campos 3,7 a 4,0:1. Todos passam no AA (4,5:1 para texto, 3:1 para borda de campo).
+- **Fontes.** Funnel Display e Funnel Sans, em SIL OFL 1.1, pelos pacotes `@fontsource-variable` (servidas pelo próprio site: o CSP só aceita fontes do site).
+- **O que não muda.** Nenhum arquivo do motor nem da lista de `scripts/codigo.ts`: o resumo do código que desenha continua `b87a900e40e72e80`, e as cartas guardadas e as do servidor continuam valendo.
+
 ## Lado legal e o caminho seguro
 
 | Ponto | O que diz | Risco |

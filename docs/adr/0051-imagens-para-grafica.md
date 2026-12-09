@@ -53,3 +53,7 @@ O PDF com sangria ("Carta inteira") esticava a carta sem borda inteira até a be
 Agora o PDF usa a mesma sangria das imagens para gráfica. `withBleed` saiu de `exportImages.ts` para `exportFaces.ts` e recebe a sangria em px (`bleedOf`): no PDF, a da folha (2 mm na A4, 1 mm na Carta) em px da carta, arredondada para cima para cobrir a célula (`faceBleed`, em `src/lib/pdf.ts`: 24 px em 745 na A4). Só as faces sem borda e as de borda branca são refeitas; a de borda preta fica como está, com o retângulo preto da célula atrás, para não refazer (e recomprimir) a imagem de quase todas as cartas. A imagem com sangria vai à célula com a carta exatamente entre as marcas de corte, e a sangria em volta passa da célula por uns centésimos de milímetro (`facePlacement`). No modo "Na frente da carta", sem sangria, nada muda.
 
 Conferido no PDF de verdade, renderizado a 600 dpi: a Torre de Comando sem borda (SLD 917) com a arte espelhada na sangria, sem emenda nem canto preto, e o Llanowar Elves de FDN 439 com o espelho em vez do creme. O resumo do código que desenha não muda (os três `export*` e `src/lib` ficam fora da lista).
+
+## Atualização (09/12/2026): o verso com o símbolo novo
+
+Com a nova marca (ADR 0053), o verso neutro (`plainBack` em `exportImages.ts`) é o símbolo das duas cartas sobre a mesa (#0A110E), a da frente em amarelo-ipê, com um filete. E o uso sem sangria se chama "Dentro do sleeve". As imagens das cartas não mudaram.
