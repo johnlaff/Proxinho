@@ -1,17 +1,19 @@
 /**
- * Proxinho: cole a lista, revise as folhas, baixe o PDF.
+ * Proxinho: a edição brasileira de qualquer carta. Três passos (ADR 0053): a lista, a revisão das
+ * cartas já em português e a impressão.
  *
- * Este componente guarda o estado do pedido e liga as partes:
- * ordem de serviço (esquerda) → prova das folhas (direita) → PDF.
+ * Este componente guarda o estado do pedido e liga as partes: a tela inicial (o campo da lista
+ * ou do link, com o leque de exemplos) → a revisão (o deck à esquerda, a grade no meio e a gaveta
+ * da carta à direita) → a barra de impressão e a janela do acabamento → PDF ou imagens.
  */
-import { Download, ExternalLink, Images, Link2, RotateCcw } from "lucide-react";
+import { Check, Download, ExternalLink, Images, Link2, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { cardsById, importFromUrl, resolveNames, suggestNames, type NameSuggestion, type Resolved, type SearchHit } from "./app/api";
 import type { ExportProgress } from "./app/exportPdf";
-import { warmPrints, type Quality } from "./app/printFaces";
+import { warmPrints } from "./app/printFaces";
 import {
-  buildOrder,
   countOutcomes,
+  displayName,
   entriesFrom,
   mergeEntries,
   orderedCards,
@@ -20,7 +22,6 @@ import {
   totalCards,
   type Choice,
   type Entry,
-  type Outcome,
 } from "./app/model";
 import {
   deckText,
@@ -35,30 +36,27 @@ import {
 } from "./app/order";
 import { engineMisses, onEngineMiss } from "./app/preview";
 import { loadStoredFonts, toFiles, type StoredFonts } from "./app/userFonts";
+import { countLabels, FILTER_LABEL, FILTER_NOTE, LABEL_OF, type Label } from "./app/labels";
 import { CardDrawer } from "./components/CardDrawer";
-import { FontPicker } from "./components/FontPicker";
-import { applyCustomFonts } from "./engine/fonts";
-import { OrderPanel, type Tab } from "./components/OrderPanel";
-import { OUTCOME_FILTER, OUTCOME_LABEL } from "./app/labels";
-import { BlankSlots, ProofSheets, Sheet, Slot } from "./components/ProofSheets";
-import { RegMark } from "./components/RegMark";
+import { CardGrid, ExampleFan } from "./components/CardGrid";
+import { DEFAULT_SETTINGS, finishLine, PAPER_LABEL, type Settings } from "./app/finish";
+import { FinishDialog } from "./components/FinishDialog";
+import { Mark } from "./components/Mark";
+import { CardSearch, ListForm, type Tab } from "./components/OrderPanel";
+import { LabelIcon } from "./components/OutcomeTag";
+import { ThemeToggle } from "./components/ThemeToggle";
 import { TokenSuggestions } from "./components/TokenSuggestions";
+import { useMedia } from "./components/useMedia";
+import { applyCustomFonts } from "./engine/fonts";
 import { mergeLines, parseDecklist, renameInList } from "./lib/decklist";
-import type { Paper, PrintMode } from "./lib/pdf";
 
 const REPO = "https://github.com/johnlaff/proxinho";
 const DRAFT_KEY = "proxinho:rascunho";
 const SETTINGS_KEY = "proxinho:acabamento";
 /** O pedido como lista, com as artes escolhidas (src/app/order.ts, ADR 0028): volta como estava ao recarregar. */
 const ORDER_KEY = "proxinho:pedido";
-
-interface Settings {
-  paper: Paper;
-  mode: PrintMode;
-  shrink: boolean;
-  quality: Quality;
-}
-const DEFAULT_SETTINGS: Settings = { paper: "a4", mode: "sleeve", shrink: false, quality: "padrao" };
+/** Largura em que a gaveta da carta fica fixa ao lado da grade (ADR 0053). */
+const DOCKED = "(min-width: 1200px)";
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -102,17 +100,23 @@ function initialOrder(): { link: string | null; saved: string; draft: string } {
 /** "Sol Ring", ou "Treasure (ficha)" quando a carta sugerida é uma ficha. */
 const suggestionLabel = (s: NameSuggestion) => (s.token ? `${s.name_en} (ficha)` : s.name_en);
 
-const PAPER_LABEL: Record<Paper, string> = { a4: "A4", letter: "Carta" };
-const MODE_LABEL: Record<PrintMode, string> = { sleeve: "na frente da carta", full: "carta inteira" };
 const sheetsFor = (n: number) => Math.ceil(n / 9);
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString("pt-BR")} ${n === 1 ? one : many}`;
 /** "100 cartas", ou "100 cartas (101 faces)" quando há carta de duas faces: o deck tem 100, o papel leva 101. */
 const countLabel = (cards: number, faces: number) =>
   cards === faces ? plural(cards, "carta", "cartas") : `${plural(cards, "carta", "cartas")} (${plural(faces, "face", "faces")})`;
+const LABELS: Label[] = ["oficial", "nao-oficial", "ingles"];
 
 export default function App() {
   const [text, setText] = useState(() => loadText(DRAFT_KEY));
+  // na tela inicial: o campo da lista (ou do link) ou a busca de uma carta
   const [tab, setTab] = useState<Tab>("colar");
+  // na revisão: o campo da lista inteira, aberto por "Editar a lista inteira" ou pelo passo "Lista"
+  const [editing, setEditing] = useState(false);
+  // a janela do acabamento (o passo "Impressão")
+  const [finishOpen, setFinishOpen] = useState(false);
+  // o nome do deck importado por link, para o título da revisão quando não há comandante
+  const [deckName, setDeckName] = useState<string | null>(null);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [missing, setMissing] = useState<MissingLine[]>([]);
   const [busy, setBusy] = useState(false);
@@ -151,8 +155,8 @@ export default function App() {
   }, [persist, entries, missing]);
   // "Começar outro pedido" guarda o anterior para o "Desfazer"
   const [undo, setUndo] = useState<{ entries: Entry[]; missing: MissingLine[]; text: string } | null>(null);
-  // filtro da prova pela legenda: só as cartas de um resultado ("Em inglês…"), para achar as que pedem atenção
-  const [only, setOnly] = useState<Outcome | null>(null);
+  // filtro da revisão pela etiqueta: só as cartas "Em inglês", para achar as que pedem atenção
+  const [only, setOnly] = useState<Label | null>(null);
   const [shared, setShared] = useState<string | null>(null);
   // o pedido que a pessoa tinha antes de abrir um link: "Voltar ao meu pedido"
   const [previous, setPrevious] = useState<{ list: string; draft: string } | null>(null);
@@ -167,16 +171,17 @@ export default function App() {
   const total = totalCards(entries);
   const cardsLabel = countLabel(orderedCards(entries), total);
   const misses = useSyncExternalStore(onEngineMiss, engineMisses);
-  const counts = useMemo(() => countOutcomes(entries, misses), [entries, misses]);
+  const counts = useMemo(() => countLabels(countOutcomes(entries, misses)), [entries, misses]);
   const filter = only && counts[only] > 0 ? only : null;
-  const shown = useMemo(() => (filter ? entries.filter((e) => outcomeOf(e, misses) === filter) : entries), [entries, misses, filter]);
+  const shown = useMemo(
+    () => (filter ? entries.filter((e) => LABEL_OF[outcomeOf(e, misses)] === filter) : entries),
+    [entries, misses, filter],
+  );
   const openEntry = entries.find((e) => e.key === openKey) ?? null;
-  const slug = [
-    PAPER_LABEL[settings.paper],
-    MODE_LABEL[settings.mode],
-    settings.quality === "alta" ? "480 dpi" : "300 dpi",
-    "imprimir em 100%",
-  ].join(" · ");
+  const docked = useMedia(DOCKED);
+  const sheetsLabel = plural(sheetsFor(total), "folha", "folhas");
+  // os três passos do topo: a lista, a revisão e a impressão (a janela do acabamento ou um arquivo saindo)
+  const step = !entries.length ? 1 : finishOpen || exporting ? 3 : 2;
 
   /** Resolve linhas na API e junta (ou substitui) o pedido. */
   const resolveLines = useCallback(async (lines: Line[], mode: "replace" | "append") => {
@@ -246,7 +251,7 @@ export default function App() {
       else if (order?.entries.length)
         setNotice(
           fromLink
-            ? "Pedido aberto pelo link, com as mesmas artes. A lista também ficou na aba “Colar lista”."
+            ? "Pedido aberto pelo link, com as mesmas artes. A lista também ficou em “Editar a lista inteira”."
             : "Seu último pedido voltou como você deixou.",
         );
       if (fromLink && order && saved && saved !== listText) setPrevious({ list: saved, draft });
@@ -277,6 +282,8 @@ export default function App() {
   }, [openOrder]);
 
   function buildFromText() {
+    setDeckName(null);
+    setEditing(false);
     const lines = readList(text);
     if (!lines.length) {
       setError("Não achamos nenhuma carta. Cole uma carta por linha, por exemplo “1 Sol Ring”.");
@@ -297,7 +304,11 @@ export default function App() {
       const deck = await importFromUrl(url);
       setText(deckText(deck.cards));
       const order = await resolveLines(deck.cards, "replace");
-      if (order) setNotice(`Deck “${deck.name}” importado do ${deck.source}. A lista também ficou na aba “Colar lista”.`);
+      if (order) {
+        setDeckName(deck.name);
+        setEditing(false);
+        setNotice(`Deck “${deck.name}” importado do ${deck.source}. A lista também ficou em “Editar a lista inteira”.`);
+      }
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);
@@ -420,6 +431,9 @@ export default function App() {
     setShared(null);
     setPrevious(null);
     setTab("colar");
+    setEditing(false);
+    setFinishOpen(false);
+    setDeckName(null);
     setPersist(true);
   }
 
@@ -444,6 +458,7 @@ export default function App() {
   const remove = (key: string) => setEntries((prev) => prev.filter((e) => e.key !== key));
 
   async function download(kind: "pdf" | "imagens") {
+    setFinishOpen(false);
     setError(null);
     setExporting(kind);
     setProgress({ phase: "cartas", done: 0, total: entries.length });
@@ -467,7 +482,7 @@ export default function App() {
       setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
       setNotice(
         kind === "pdf"
-          ? `PDF pronto: ${cardsLabel} em ${plural(sheetsFor(total), "folha", "folhas")}. Imprima em “Tamanho real” (100%).`
+          ? `PDF pronto: ${cardsLabel} em ${sheetsLabel}. Imprima em “Tamanho real” (100%).`
           : `Imagens prontas: ${cardsLabel} com sangria, no ${name}. O LEIA-ME de dentro dele explica como mandar para a gráfica.`,
       );
     } catch (err) {
@@ -489,7 +504,7 @@ export default function App() {
         : progress.phase === "imagens"
           ? `Pondo a sangria: imagem ${progress.done + 1} de ${progress.total}`
           : "Juntando as imagens no ZIP";
-  // o andamento fica embaixo do botão do arquivo que está sendo gerado
+  // o andamento fica na barra de impressão, no lugar do acabamento
   const progressBlock = progress && (
     <div className="progress" role="status">
       <progress max={progress.total} value={progress.done} aria-label={progressLabel} />
@@ -497,297 +512,326 @@ export default function App() {
     </div>
   );
 
+  /** O passo "Lista" e o "Editar a lista inteira": o campo da lista abre na revisão, já com o cursor. */
+  function editList() {
+    setFinishOpen(false);
+    setEditing(true);
+  }
+
+  const commander = entries.find((e) => e.section === "commander");
+  const deckTitle = commander ? displayName(commander.card) : (deckName ?? "Seu pedido");
+
+  const messages = (
+    <div className="messages" aria-live="polite">
+      {error && (
+        <p className="msg msg--error" role="alert">
+          {error}
+        </p>
+      )}
+      {notice && <p className="msg msg--ok">{notice}</p>}
+      {undo && (
+        <p className="msg msg--ok msg--action">
+          <span>Pedido apagado. A lista colada também saiu.</span>
+          <button type="button" className="btn btn--soft btn--small" onClick={undoStartOver}>
+            Desfazer
+          </button>
+        </p>
+      )}
+      {previous && (
+        <p className="msg msg--ok msg--action">
+          <span>O pedido que você tinha aqui foi trocado pelo do link.</span>
+          <button type="button" className="btn btn--soft btn--small" onClick={backToPrevious} disabled={busy}>
+            Voltar ao meu pedido
+          </button>
+        </p>
+      )}
+      {shared && (
+        <div className="msg msg--ok">
+          <label className="field-label" htmlFor="link-do-pedido">
+            Copie o link do pedido
+          </label>
+          <input id="link-do-pedido" className="input" readOnly value={shared} onFocus={(e) => e.currentTarget.select()} />
+        </div>
+      )}
+    </div>
+  );
+
+  const missingBlock = missing.length > 0 && (
+    <details className="missing" open={missing.length <= 5}>
+      <summary>{plural(missing.length, "nome não encontrado", "nomes não encontrados")}</summary>
+      <ul>
+        {missing.map((m) => {
+          const options = hints.get(m.key) ?? [];
+          return (
+            <li key={m.key}>
+              <div className="missing-row">
+                <span>
+                  {m.quantity} {m.query}
+                </span>
+                <button type="button" className="link-btn" onClick={() => setMissing((prev) => prev.filter((x) => x.key !== m.key))}>
+                  Ignorar
+                </button>
+              </div>
+              {options.length > 0 && (
+                <div className="missing-hint" role="group" aria-label={`Você quis dizer, no lugar de ${m.query}`}>
+                  <span>Você quis dizer</span>
+                  {options.map((s) => (
+                    <button key={s.oracle_id} type="button" className="hint-btn" onClick={() => void acceptHint(m, s)} disabled={busy}>
+                      {suggestionLabel(s)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="hint">
+        Toque no nome certo para pôr a carta no pedido. Se não for nenhum, confira a grafia ou procure em “
+        {entries.length ? "Adicionar carta" : "Buscar uma carta"}”. Fichas entram pela busca ou pela seção “Tokens” da lista.
+      </p>
+    </details>
+  );
+
   return (
     <>
-      <a className="skip" href="#pedido">
-        Pular para o pedido
+      <a className="skip" href="#conteudo">
+        Pular para o conteúdo
       </a>
-      <header className="masthead">
+      <header className="topbar">
         <a className="brand" href="/" aria-label="Proxinho, página inicial">
-          <RegMark size={26} className="brand-mark" />
+          <Mark size={30} className="brand-mark" />
           <span className="brand-name">Proxinho</span>
         </a>
-        <nav className="masthead-nav" aria-label="Links">
-          <a href="#como-funciona">Como funciona</a>
-          <a href={REPO} target="_blank" rel="noreferrer">
+        <ol className="steps" aria-label="Passos">
+          <li className="step" data-state={step > 1 ? "feito" : "atual"} aria-current={step === 1 ? "step" : undefined}>
+            {entries.length ? (
+              <button type="button" className="step-btn" onClick={editList}>
+                <StepDot n={1} done={step > 1} />
+                Lista
+              </button>
+            ) : (
+              <span className="step-btn">
+                <StepDot n={1} done={false} />
+                Lista
+              </span>
+            )}
+          </li>
+          <li
+            className="step"
+            data-state={step > 2 ? "feito" : step === 2 ? "atual" : "depois"}
+            aria-current={step === 2 ? "step" : undefined}
+          >
+            <span className="step-btn">
+              <StepDot n={2} done={step > 2} />
+              Revisão
+            </span>
+          </li>
+          <li className="step" data-state={step === 3 ? "atual" : "depois"} aria-current={step === 3 ? "step" : undefined}>
+            {entries.length ? (
+              <button type="button" className="step-btn" onClick={() => setFinishOpen(true)} disabled={Boolean(progress)}>
+                <StepDot n={3} done={false} />
+                Impressão
+              </button>
+            ) : (
+              <span className="step-btn">
+                <StepDot n={3} done={false} />
+                Impressão
+              </span>
+            )}
+          </li>
+        </ol>
+        <nav className="topnav" aria-label="Links">
+          <a className="topnav-link" href="#como-funciona">
+            Como funciona
+          </a>
+          <a className="topnav-link" href={REPO} target="_blank" rel="noreferrer">
             Código aberto
             <ExternalLink size={14} aria-hidden="true" />
           </a>
+          <ThemeToggle />
         </nav>
       </header>
 
-      <main className="workbench">
-        <section className="order" id="pedido" aria-labelledby="titulo">
-          <h1 id="titulo" className="title">
-            Proxies com o texto oficial em português
-          </h1>
-          <p className="lead">
-            Cole a lista do deck, escolha a arte de cada carta e baixe o PDF no tamanho exato para pôr na frente da carta, dentro do sleeve.
-          </p>
-
-          <OrderPanel
-            text={text}
-            onText={setText}
-            busy={busy}
-            onBuild={buildFromText}
-            onImport={importDeck}
-            onAdd={addCard}
-            tab={tab}
-            onTab={setTab}
-          />
-
-          <div className="messages" aria-live="polite">
-            {error && (
-              <p className="msg msg--error" role="alert">
-                {error}
-              </p>
-            )}
-            {notice && <p className="msg msg--ok">{notice}</p>}
-            {undo && (
-              <p className="msg msg--ok msg--action">
-                <span>Pedido apagado. A lista colada também saiu.</span>
-                <button type="button" className="btn btn--quiet" onClick={undoStartOver}>
-                  Desfazer
-                </button>
-              </p>
-            )}
-            {previous && (
-              <p className="msg msg--ok msg--action">
-                <span>O pedido que você tinha aqui foi trocado pelo do link.</span>
-                <button type="button" className="btn btn--quiet" onClick={backToPrevious} disabled={busy}>
-                  Voltar ao meu pedido
-                </button>
-              </p>
-            )}
-            {shared && (
-              <div className="msg msg--ok">
-                <label className="field-label" htmlFor="link-do-pedido">
-                  Copie o link do pedido
-                </label>
-                <input id="link-do-pedido" className="input" readOnly value={shared} onFocus={(e) => e.currentTarget.select()} />
-              </div>
-            )}
+      {!entries.length ? (
+        <main className="start" id="conteudo">
+          <div className="start-copy">
+            <p className="eyebrow">Edição brasileira</p>
+            <h1 className="display">A edição brasileira de qualquer carta.</h1>
+            <p className="lead">Texto oficial em português sobre a arte que você quiser, pronto para imprimir em 63 × 88 mm.</p>
           </div>
-
-          {missing.length > 0 && (
-            <details className="missing" open={missing.length <= 5}>
-              <summary>{plural(missing.length, "nome não encontrado", "nomes não encontrados")}</summary>
-              <ul>
-                {missing.map((m) => {
-                  const options = hints.get(m.key) ?? [];
-                  return (
-                    <li key={m.key}>
-                      <div className="missing-row">
-                        <span>
-                          {m.quantity} {m.query}
-                        </span>
-                        <button
-                          type="button"
-                          className="link-btn"
-                          onClick={() => setMissing((prev) => prev.filter((x) => x.key !== m.key))}
-                        >
-                          Ignorar
-                        </button>
-                      </div>
-                      {options.length > 0 && (
-                        <div className="missing-hint" role="group" aria-label={`Você quis dizer, no lugar de ${m.query}`}>
-                          <span>Você quis dizer</span>
-                          {options.map((s) => (
-                            <button
-                              key={s.oracle_id}
-                              type="button"
-                              className="hint-btn"
-                              onClick={() => void acceptHint(m, s)}
-                              disabled={busy}
-                            >
-                              {suggestionLabel(s)}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="hint">
-                Toque no nome certo para pôr a carta no pedido, confira a grafia ou procure pela aba “Buscar carta”. Fichas entram pela
-                busca ou pela seção “Tokens” da lista.
-              </p>
-            </details>
-          )}
-        </section>
-
-        {total > 0 && (
-          <section className="closing" aria-label="Resumo e acabamento">
-            <section className="tally" aria-labelledby="tally-title">
-              <h2 id="tally-title" className="section-title">
-                Seu pedido: {cardsLabel}, {plural(sheetsFor(total), "folha", "folhas")}
-              </h2>
-              <ul className="legend">
-                {(Object.keys(counts) as Outcome[])
-                  .filter((k) => counts[k] > 0)
-                  .map((k) => (
-                    <li key={k}>
-                      <button
-                        type="button"
-                        className="legend-row"
-                        aria-pressed={filter === k}
-                        onClick={() => setOnly((cur) => (cur === k ? null : k))}
-                      >
-                        <span className={`swatch swatch--${k}`} aria-hidden="true" />
-                        <span className="legend-label">{OUTCOME_LABEL[k]}</span>
-                        <span className="legend-num">{counts[k]}</span>
-                      </button>
-                    </li>
-                  ))}
-              </ul>
-              <p className="hint">
-                Toque numa linha acima para ver só essas cartas na prova. Toque numa carta da folha para trocar a arte ou a quantidade.
-              </p>
-              <div className="order-actions">
-                <button type="button" className="btn btn--quiet" onClick={() => void shareOrder()} disabled={busy}>
-                  <Link2 size={17} aria-hidden="true" />
-                  Copiar link do pedido
-                </button>
-                <button type="button" className="btn btn--quiet" onClick={startOver} disabled={busy || Boolean(progress)}>
-                  <RotateCcw size={17} aria-hidden="true" />
-                  Começar outro pedido
-                </button>
-              </div>
-              <TokenSuggestions
-                tokens={suggestions}
-                onAdd={addTokens}
-                onDismiss={() => setDismissed((prev) => new Set([...prev, ...suggestedIds]))}
+          <ExampleFan />
+          <section className="start-form" aria-label="Seu pedido">
+            {tab === "colar" ? (
+              <ListForm
+                text={text}
+                onText={setText}
+                busy={busy}
+                onBuild={buildFromText}
+                onImport={importDeck}
+                onSearch={() => setTab("buscar")}
               />
-            </section>
-
-            <fieldset className="finish">
-              <legend className="section-title">Acabamento</legend>
-              <Segmented
-                label="Papel"
-                value={settings.paper}
-                options={[
-                  ["a4", "A4"],
-                  ["letter", "Carta (EUA)"],
-                ]}
-                onChange={(paper) => setSettings((s) => ({ ...s, paper }))}
-              />
-              <Segmented
-                label="Uso"
-                value={settings.mode}
-                options={[
-                  ["sleeve", "Na frente da carta"],
-                  ["full", "Carta inteira"],
-                ]}
-                onChange={(mode) => setSettings((s) => ({ ...s, mode }))}
-                hint={
-                  settings.mode === "sleeve"
-                    ? "Sem sangria: corte na marca e ponha na frente da carta original, dentro do sleeve."
-                    : "Com sangria de 1 a 2 mm para cortar sem filete branco. Use para colar sobre um papel mais grosso."
-                }
-              />
-              {settings.mode === "sleeve" && (
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    checked={settings.shrink}
-                    onChange={(e) => setSettings((s) => ({ ...s, shrink: e.target.checked }))}
-                  />
-                  <span>Reduzir 0,5 mm para entrar fácil no sleeve</span>
-                </label>
-              )}
-              <Segmented
-                label="Qualidade"
-                value={settings.quality}
-                options={[
-                  ["padrao", "Padrão (300 dpi)"],
-                  ["alta", "Alta (480 dpi)"],
-                ]}
-                onChange={(quality) => setSettings((s) => ({ ...s, quality }))}
-                hint={
-                  settings.quality === "alta"
-                    ? "Arquivo cerca de 2,5 vezes maior e mais lento para montar."
-                    : "Ideal para impressora caseira e copiadora."
-                }
-              />
-              <FontPicker stored={fonts} onChange={setFonts} />
-            </fieldset>
-
-            <div className="export">
-              <button
-                type="button"
-                className="btn btn--primary btn--wide"
-                onClick={() => download("pdf")}
-                disabled={Boolean(progress) || busy}
-              >
-                <Download size={19} aria-hidden="true" />
-                {exporting === "pdf" ? "Gerando PDF…" : `Baixar PDF · ${plural(sheetsFor(total), "folha", "folhas")}`}
+            ) : (
+              <CardSearch label="Buscar uma carta" onAdd={addCard} onBack={() => setTab("colar")} />
+            )}
+            {messages}
+            {missingBlock}
+          </section>
+        </main>
+      ) : (
+        <main className="review" id="conteudo">
+          <section className="deck-head" aria-labelledby="titulo-deck">
+            <p className="eyebrow eyebrow--quiet">{commander || deckName ? "Seu deck" : "Edição brasileira"}</p>
+            <h1 id="titulo-deck" className="deck-title">
+              {deckTitle}
+            </h1>
+            <p className="deck-count">
+              {cardsLabel} · {sheetsLabel} {PAPER_LABEL[settings.paper]}
+            </p>
+            <div className="filters" role="group" aria-label="Mostrar">
+              <button type="button" className="filter" aria-pressed={!filter} onClick={() => setOnly(null)}>
+                <span className="filter-label">Todas</span>
+                <span className="filter-num">{orderedCards(entries).toLocaleString("pt-BR")}</span>
               </button>
-              {exporting === "pdf" ? (
-                progressBlock
-              ) : (
-                <p className="hint">Tudo é montado no seu navegador. Na impressão, escolha “Tamanho real” ou 100%.</p>
-              )}
-              <div className="export-alt">
+              {LABELS.map((k) => (
                 <button
+                  key={k}
                   type="button"
-                  className="btn btn--outline btn--small"
-                  onClick={() => download("imagens")}
-                  disabled={Boolean(progress) || busy}
+                  className="filter"
+                  aria-pressed={filter === k}
+                  disabled={!counts[k]}
+                  onClick={() => setOnly((cur) => (cur === k ? null : k))}
                 >
-                  <Images size={17} aria-hidden="true" />
-                  {exporting === "imagens" ? "Gerando imagens…" : "Baixar imagens para gráfica (ZIP)"}
+                  <span className="filter-label">
+                    <LabelIcon label={k} />
+                    {FILTER_LABEL[k]}
+                  </span>
+                  <span className="filter-num">{counts[k].toLocaleString("pt-BR")}</span>
                 </button>
-                {exporting === "imagens" ? (
-                  progressBlock
-                ) : (
-                  <p className="hint">
-                    Para mandar imprimir em gráfica, como a MakePlayingCards: cada carta numa imagem com 3 mm de sangria e o pedido pronto
-                    para o MPC Autofill.
-                  </p>
-                )}
-              </div>
+              ))}
             </div>
           </section>
-        )}
 
-        <section className="proof" aria-label="Prova das folhas">
-          {total > 0 && (
-            <div className="proof-bar">
-              {filter ? (
-                <span className="proof-bar-count">
-                  Só as cartas {OUTCOME_FILTER[filter]}: {orderedCards(shown).toLocaleString("pt-BR")}
-                  <button type="button" className="btn btn--quiet" onClick={() => setOnly(null)}>
-                    Mostrar todas
+          <section className="deck-tools" aria-label="Mudar o pedido">
+            <CardSearch label="Adicionar carta" onAdd={addCard} />
+            {editing ? (
+              <div className="list-editor">
+                <ListForm
+                  text={text}
+                  onText={setText}
+                  busy={busy}
+                  onBuild={buildFromText}
+                  onImport={importDeck}
+                  submitLabel="Atualizar as cartas"
+                  rows={10}
+                  autoFocus
+                />
+                <button type="button" className="link-btn" onClick={() => setEditing(false)}>
+                  Fechar a lista
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="link-btn" aria-expanded={false} onClick={editList}>
+                Editar a lista inteira
+              </button>
+            )}
+            <TokenSuggestions
+              tokens={suggestions}
+              onAdd={addTokens}
+              onDismiss={() => setDismissed((prev) => new Set([...prev, ...suggestedIds]))}
+            />
+          </section>
+
+          <section className="board" aria-labelledby="titulo-revisao">
+            <div className="board-head">
+              <h2 id="titulo-revisao" className="board-title">
+                Confira a edição brasileira
+              </h2>
+              <p className="board-hint">Escolha uma carta para trocar a arte ou comparar com a original.</p>
+            </div>
+            {messages}
+            {missingBlock}
+            {filter && (
+              <p className="filter-note">
+                <span>
+                  Mostrando só as cartas {FILTER_NOTE[filter]}: {orderedCards(shown).toLocaleString("pt-BR")}. O PDF continua com todas.
+                </span>
+                <button type="button" className="btn btn--soft btn--small" onClick={() => setOnly(null)}>
+                  Mostrar todas
+                </button>
+              </p>
+            )}
+            <CardGrid entries={shown} onOpen={setOpenKey} openKey={openKey} />
+          </section>
+
+          <section className="deck-more" aria-label="O pedido">
+            <button type="button" className="btn btn--soft btn--small" onClick={() => void shareOrder()} disabled={busy}>
+              <Link2 size={16} aria-hidden="true" />
+              Copiar link do pedido
+            </button>
+            <button type="button" className="btn btn--soft btn--small" onClick={startOver} disabled={busy || Boolean(progress)}>
+              <RotateCcw size={16} aria-hidden="true" />
+              Começar outro pedido
+            </button>
+          </section>
+
+          {docked && (
+            <CardDrawer
+              docked
+              entry={openEntry}
+              onClose={() => setOpenKey(null)}
+              onChoice={setChoice}
+              onQuantity={setQuantity}
+              onRemove={remove}
+            />
+          )}
+
+          <section className="printbar" aria-label="Impressão">
+            <div className="printbar-info">
+              <strong className="printbar-count">
+                {cardsLabel} · {sheetsLabel}
+              </strong>
+              {progressBlock || (
+                <>
+                  <span className="printbar-finish">{finishLine(settings)}</span>
+                  <button type="button" className="link-btn" onClick={() => setFinishOpen(true)}>
+                    Alterar acabamento
                   </button>
-                </span>
-              ) : (
-                <span className="proof-bar-count">
-                  {cardsLabel} · {plural(sheetsFor(total), "folha", "folhas")} {PAPER_LABEL[settings.paper]}
-                </span>
+                </>
               )}
+            </div>
+            <div className="printbar-actions">
               <button
                 type="button"
-                className="btn btn--primary btn--small"
-                onClick={() => download("pdf")}
+                className="btn btn--soft printbar-images"
+                onClick={() => download("imagens")}
                 disabled={Boolean(progress) || busy}
               >
-                <Download size={17} aria-hidden="true" />
-                {progress ? `${progress.done}/${progress.total}` : "Baixar PDF"}
+                <Images size={18} aria-hidden="true" />
+                {exporting === "imagens" ? "Gerando imagens…" : "Imagens para gráfica"}
+              </button>
+              <button type="button" className="btn btn--primary" onClick={() => download("pdf")} disabled={Boolean(progress) || busy}>
+                <Download size={19} aria-hidden="true" />
+                {exporting === "pdf" ? "Gerando PDF…" : "Baixar PDF"}
               </button>
             </div>
-          )}
-          {total > 0 ? (
-            <ProofSheets entries={shown} slug={slug} onOpen={setOpenKey} filtered={Boolean(filter)} />
-          ) : (
-            <EmptySheet busy={busy} slug={slug} />
-          )}
-        </section>
-      </main>
+          </section>
+        </main>
+      )}
 
       <HowItWorks />
 
       <footer className="colophon">
+        <div className="colophon-brand">
+          <Mark size={22} />
+          <span>Proxinho · a edição brasileira de qualquer carta</span>
+        </div>
+        <nav className="colophon-links" aria-label="Rodapé">
+          <a href="#como-funciona">Como funciona</a>
+          <a href={REPO} target="_blank" rel="noreferrer">
+            Código aberto
+          </a>
+        </nav>
         <p>
           O Proxinho é conteúdo de fã, gratuito e não oficial, permitido pela Política de Conteúdo de Fãs da Wizards. Não é aprovado nem
           endossado pela Wizards. Partes dos materiais usados são propriedade da Wizards of the Coast. ©Wizards of the Coast LLC.
@@ -798,83 +842,30 @@ export default function App() {
         </p>
       </footer>
 
-      <CardDrawer entry={openEntry} onClose={() => setOpenKey(null)} onChoice={setChoice} onQuantity={setQuantity} onRemove={remove} />
+      {!docked && (
+        <CardDrawer entry={openEntry} onClose={() => setOpenKey(null)} onChoice={setChoice} onQuantity={setQuantity} onRemove={remove} />
+      )}
+      <FinishDialog
+        open={finishOpen && entries.length > 0}
+        onClose={() => setFinishOpen(false)}
+        settings={settings}
+        onSettings={setSettings}
+        fonts={fonts}
+        onFonts={setFonts}
+        onDownload={(kind) => void download(kind)}
+        disabled={Boolean(progress) || busy}
+        pdfLabel={`Baixar PDF · ${sheetsLabel}`}
+      />
     </>
   );
 }
 
-function Segmented<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-  hint,
-}: {
-  label: string;
-  value: T;
-  options: [T, string][];
-  onChange: (v: T) => void;
-  hint?: string;
-}) {
+/** O número do passo, ou o visto quando ele já ficou para trás. */
+function StepDot({ n, done }: { n: number; done: boolean }) {
   return (
-    <div className="seg">
-      <span className="field-label" id={`seg-${label}`}>
-        {label}
-      </span>
-      <div className="seg-track" role="radiogroup" aria-labelledby={`seg-${label}`}>
-        {options.map(([v, text]) => (
-          <label key={v} className="seg-opt" data-checked={v === value}>
-            <input type="radio" name={`seg-${label}`} value={v} checked={v === value} onChange={() => onChange(v)} />
-            <span>{text}</span>
-          </label>
-        ))}
-      </div>
-      {hint && <p className="hint">{hint}</p>}
-    </div>
-  );
-}
-
-const EXAMPLE_NAMES = ["Sol Ring", "Llanowar Elves", "Lightning Bolt"];
-
-/** Folha vazia com três cartas de exemplo já em português: a prova do que o site faz. */
-function EmptySheet({ busy, slug }: { busy: boolean; slug: string }) {
-  const [examples, setExamples] = useState<Entry[]>([]);
-  useEffect(() => {
-    const ctrl = new AbortController();
-    resolveNames(EXAMPLE_NAMES, ctrl.signal)
-      .then((res) =>
-        setExamples(
-          buildOrder(
-            EXAMPLE_NAMES.map((name) => ({ quantity: 1, name, section: "main" })),
-            res,
-          ).entries,
-        ),
-      )
-      .catch(() => undefined); // sem exemplos, a folha fica só com os espaços vazios
-    return () => ctrl.abort();
-  }, []);
-  return (
-    <div className="sheets">
-      <Sheet
-        label="Folha 1 · 9 cartas"
-        slug={slug}
-        ariaLabel="Folha de exemplo"
-        intro={
-          <p className="sheet-empty-msg">
-            {busy ? "Procurando as cartas…" : "Suas cartas aparecem aqui, já em português, na ordem em que vão sair da impressora."}
-          </p>
-        }
-      >
-        <ol className="sheet-grid">
-          {examples.map((e) => (
-            <li key={e.key}>
-              <Slot entry={e} example />
-            </li>
-          ))}
-          <BlankSlots count={9 - examples.length} />
-        </ol>
-      </Sheet>
-    </div>
+    <span className="step-dot" aria-hidden="true">
+      {done ? <Check size={13} strokeWidth={3.2} /> : n}
+    </span>
   );
 }
 
@@ -897,21 +888,22 @@ function HowItWorks() {
         <div>
           <h3>Qualquer arte</h3>
           <p>
-            Você escolhe qualquer impressão em inglês. O Proxinho apaga o nome, o tipo e o texto e escreve o português no lugar, com as
-            fontes das cartas reais. Arte, custo de mana, poder e resistência, artista e copyright continuam os da carta.
+            Escolha qualquer impressão em inglês. O Proxinho apaga o nome, o tipo e o texto e escreve o português no lugar, com as fontes
+            das cartas reais. Arte, custo de mana, poder e resistência, artista e copyright continuam os da carta.
           </p>
         </div>
         <div>
           <h3>Na impressão</h3>
           <p>
             Imprima em “Tamanho real” ou 100%, sem ajustar à página. Cada folha tem uma régua de 5 cm na margem: se ela medir menos, a
-            impressora reduziu. Corte nas marcas e ponha o papel na frente da carta original, dentro do sleeve.
+            impressora reduziu. Corte nas marcas e ponha o papel dentro do sleeve, sobre a carta original.
           </p>
         </div>
       </div>
       <p className="how-note">
-        A reescrita cobre a moldura atual e a de 2003: cartas normais e de duas faces, planeswalkers, fichas, Sagas, Aventuras, Classes e as
-        artes sem borda. Molduras especiais usam a imagem oficial em português quando existe; senão, a carta sai em inglês e fica marcada.
+        A reescrita cobre a moldura atual e as de 2003, 1997 e 1993: cartas normais e de duas faces, planeswalkers, fichas, Sagas,
+        Aventuras, Classes, batalhas, cartas divididas e as artes sem borda. Molduras especiais usam a imagem oficial em português quando
+        existe; senão, a carta sai em inglês e fica marcada.
       </p>
     </section>
   );

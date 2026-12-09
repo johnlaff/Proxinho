@@ -1,12 +1,15 @@
 /**
- * "Ordem de serviço": as três formas de pedir cartas (colar a lista, colar o
- * link do deck ou buscar uma carta pelo nome).
+ * Como pedir as cartas: um campo só para a lista ou o link do deck (`ListForm`) e a busca de uma
+ * carta pelo nome (`CardSearch`). O link é reconhecido no próprio campo: colado sozinho, o botão
+ * vira "Importar o deck" (ADR 0053).
  */
-import { ClipboardList, Link2, Search } from "lucide-react";
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { ArrowRight, Search } from "lucide-react";
+import { useEffect, useId, useState, type FormEvent, type KeyboardEvent } from "react";
 import { searchCards, type SearchHit } from "../app/api";
+import { deckLink } from "../lib/decklist";
 
-export type Tab = "colar" | "link" | "buscar";
+/** Na tela inicial: o campo da lista (com o link) ou a busca de uma carta. */
+export type Tab = "colar" | "buscar";
 
 export const EXAMPLE_LIST = `Comandante
 1 Kona, Rescue Beastie
@@ -21,173 +24,87 @@ Deck
 1 Lightning Bolt
 1 Command Tower`;
 
-interface Props {
-  text: string;
-  onText: (value: string) => void;
-  busy: boolean;
-  onBuild: () => void;
-  onImport: (url: string) => void;
-  onAdd: (hit: SearchHit) => void;
-  tab: Tab;
-  onTab: (tab: Tab) => void;
-}
-
-const TABS: { id: Tab; label: string; icon: typeof ClipboardList }[] = [
-  { id: "colar", label: "Colar lista", icon: ClipboardList },
-  { id: "link", label: "Link do deck", icon: Link2 },
-  { id: "buscar", label: "Buscar carta", icon: Search },
-];
-
-export function OrderPanel({ text, onText, busy, onBuild, onImport, onAdd, tab, onTab }: Props) {
-  const base = useId();
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-
-  function onTabKey(e: KeyboardEvent<HTMLButtonElement>, i: number) {
-    const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!dir) return;
-    e.preventDefault();
-    const next = (i + dir + TABS.length) % TABS.length;
-    onTab(TABS[next].id);
-    tabRefs.current[next]?.focus();
-  }
-
-  return (
-    <div className="order-form">
-      <div className="tabs" role="tablist" aria-label="Como você quer pedir as cartas">
-        {TABS.map((t, i) => (
-          <button
-            key={t.id}
-            ref={(el) => {
-              tabRefs.current[i] = el;
-            }}
-            type="button"
-            role="tab"
-            id={`${base}-tab-${t.id}`}
-            aria-controls={`${base}-panel-${t.id}`}
-            aria-selected={tab === t.id}
-            tabIndex={tab === t.id ? 0 : -1}
-            className="tab"
-            onClick={() => onTab(t.id)}
-            onKeyDown={(e) => onTabKey(e, i)}
-          >
-            <t.icon size={17} strokeWidth={2} aria-hidden="true" />
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      {tab === "colar" && (
-        <PastePanel id={`${base}-panel-colar`} labelledBy={`${base}-tab-colar`} text={text} onText={onText} busy={busy} onBuild={onBuild} />
-      )}
-      {tab === "link" && <LinkPanel id={`${base}-panel-link`} labelledBy={`${base}-tab-link`} busy={busy} onImport={onImport} />}
-      {tab === "buscar" && <SearchPanel id={`${base}-panel-buscar`} labelledBy={`${base}-tab-buscar`} onAdd={onAdd} />}
-    </div>
-  );
-}
-
-function PastePanel({
-  id,
-  labelledBy,
+export function ListForm({
   text,
   onText,
   busy,
   onBuild,
+  onImport,
+  onSearch,
+  submitLabel = "Montar as cartas",
+  rows = 7,
+  autoFocus = false,
 }: {
-  id: string;
-  labelledBy: string;
   text: string;
   onText: (v: string) => void;
   busy: boolean;
   onBuild: () => void;
+  onImport: (url: string) => void;
+  /** "Buscar uma carta": só na tela inicial */
+  onSearch?: () => void;
+  submitLabel?: string;
+  rows?: number;
+  /** o cursor já no campo (na revisão, ao abrir "Editar a lista inteira") */
+  autoFocus?: boolean;
 }) {
-  const help = useId();
+  const id = useId();
+  const link = deckLink(text);
   function submit(e: FormEvent) {
     e.preventDefault();
-    onBuild();
+    if (link) onImport(link);
+    else onBuild();
   }
   return (
-    // o papel de aba fica num div: num <form> o ARIA não aceita "tabpanel" (axe: aria-allowed-role)
-    <div id={id} role="tabpanel" aria-labelledby={labelledBy}>
-      <form className="panel" onSubmit={submit}>
-        <label className="field-label" htmlFor={`${id}-text`}>
-          Lista do deck
-        </label>
-        <textarea
-          id={`${id}-text`}
-          className="decklist"
-          value={text}
-          onChange={(e) => onText(e.target.value)}
-          aria-describedby={help}
-          spellCheck={false}
-          autoComplete="off"
-          placeholder={"1 Sol Ring\n1 Anel Solar\n1x Llanowar Elves (M19) 314\n…"}
-          rows={11}
-        />
-        <p id={help} className="hint">
-          Vale lista do Archidekt, Moxfield, Liga Magic, MTGO ou Arena, com nomes em inglês ou português.
-        </p>
-        <div className="actions">
-          <button type="submit" className="btn btn--primary" disabled={busy || !text.trim()}>
-            {busy ? "Montando…" : "Montar folhas"}
-          </button>
+    <form className="list-form" onSubmit={submit}>
+      <label className="field-label" htmlFor={`${id}-lista`}>
+        Lista ou link do deck
+      </label>
+      <textarea
+        id={`${id}-lista`}
+        className="decklist"
+        value={text}
+        onChange={(e) => onText(e.target.value)}
+        aria-describedby={`${id}-ajuda`}
+        spellCheck={false}
+        autoComplete="off"
+        placeholder={"1 Sol Ring\n1 Kona, Rescue Beastie\nou cole o link do Archidekt"}
+        rows={rows}
+        autoFocus={autoFocus}
+      />
+      <p id={`${id}-ajuda`} className="hint">
+        Uma carta por linha, em inglês ou português. Links do Archidekt, Scryfall, TappedOut, EDHREC e CubeCobra entram direto; do Moxfield,
+        MTGGoldfish, Deckstats e Liga Magic, copie a lista lá e cole aqui.
+      </p>
+      <button type="submit" className="btn btn--cta btn--wide" disabled={busy || !text.trim()}>
+        {busy ? (link ? "Importando…" : "Montando…") : link ? "Importar o deck" : submitLabel}
+        {!busy && <ArrowRight size={18} aria-hidden="true" />}
+      </button>
+      {(onSearch || !text.trim()) && (
+        <div className="form-links">
+          {onSearch && (
+            <button type="button" className="link-btn" onClick={onSearch}>
+              Buscar uma carta
+            </button>
+          )}
           {!text.trim() && (
-            <button type="button" className="btn btn--quiet" onClick={() => onText(EXAMPLE_LIST)}>
-              Usar uma lista de exemplo
+            <button type="button" className="link-btn" onClick={() => onText(EXAMPLE_LIST)}>
+              Ver um exemplo
             </button>
           )}
         </div>
-      </form>
-    </div>
+      )}
+    </form>
   );
 }
 
-function LinkPanel({ id, labelledBy, busy, onImport }: { id: string; labelledBy: string; busy: boolean; onImport: (url: string) => void }) {
-  const [url, setUrl] = useState("");
-  const help = useId();
-  return (
-    <div id={id} role="tabpanel" aria-labelledby={labelledBy}>
-      <form
-        className="panel"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (url.trim()) onImport(url.trim());
-        }}
-      >
-        <label className="field-label" htmlFor={`${id}-url`}>
-          Link do deck ou do cubo
-        </label>
-        <input
-          id={`${id}-url`}
-          className="input"
-          type="url"
-          inputMode="url"
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          placeholder="https://archidekt.com/decks/…"
-          aria-describedby={help}
-          autoComplete="off"
-        />
-        <p id={help} className="hint">
-          Lemos links do Archidekt, do Scryfall, do TappedOut, do EDHREC (deck médio ou de jogador) e do CubeCobra, com o deck público. Do
-          Moxfield, do MTGGoldfish, do Deckstats e da Liga Magic, copie a lista lá e cole na aba “Colar lista”.
-        </p>
-        <div className="actions">
-          <button type="submit" className="btn btn--primary" disabled={busy || !url.trim()}>
-            {busy ? "Importando…" : "Importar deck"}
-          </button>
-        </div>
-      </form>
-    </div>
-  );
-}
-
-function SearchPanel({ id, labelledBy, onAdd }: { id: string; labelledBy: string; onAdd: (hit: SearchHit) => void }) {
+export function CardSearch({ label, onAdd, onBack }: { label: string; onAdd: (hit: SearchHit) => void; onBack?: () => void }) {
+  const id = useId();
   const [q, setQ] = useState("");
   const [rawHits, setHits] = useState<SearchHit[]>([]);
   const [active, setActive] = useState(-1);
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState<string | null>(null);
-  const listId = `${id}-list`;
+  const listId = `${id}-lista`;
   // com menos de 2 letras não há busca: a lista some sem precisar de estado extra
   const hits = q.trim().length >= 2 ? rawHits : [];
 
@@ -236,19 +153,21 @@ function SearchPanel({ id, labelledBy, onAdd }: { id: string; labelledBy: string
   }
 
   return (
-    <div id={id} role="tabpanel" aria-labelledby={labelledBy} className="panel">
+    <div className="card-search">
       <label className="field-label" htmlFor={`${id}-q`}>
-        Nome da carta, em português ou inglês
+        {label}
       </label>
       <div className="combo">
+        <Search className="combo-icon" size={17} aria-hidden="true" />
         <input
           id={`${id}-q`}
-          className="input"
+          className="input input--search"
           type="search"
           role="combobox"
           aria-expanded={hits.length > 0}
           aria-controls={listId}
           aria-autocomplete="list"
+          aria-describedby={`${id}-status`}
           aria-activedescendant={active >= 0 && hits[active] ? `${listId}-${active}` : undefined}
           value={q}
           onChange={(e) => {
@@ -256,7 +175,7 @@ function SearchPanel({ id, labelledBy, onAdd }: { id: string; labelledBy: string
             setAdded(null);
           }}
           onKeyDown={onKey}
-          placeholder="Ex.: Anel Solar, Cultivar, Sol Ring"
+          placeholder="Nome em inglês ou português"
           autoComplete="off"
           spellCheck={false}
         />
@@ -281,9 +200,16 @@ function SearchPanel({ id, labelledBy, onAdd }: { id: string; labelledBy: string
           </ul>
         )}
       </div>
-      <p className="hint" role="status">
-        {error ?? (added ? `“${added}” entrou no pedido.` : "Escolha na lista para adicionar uma cópia ao pedido.")}
+      <p id={`${id}-status`} className="hint" role="status">
+        {error ?? (added ? `“${added}” entrou no pedido.` : "Escolha na lista para pôr uma cópia no pedido.")}
       </p>
+      {onBack && (
+        <div className="form-links">
+          <button type="button" className="link-btn" onClick={onBack}>
+            Colar uma lista ou um link
+          </button>
+        </div>
+      )}
     </div>
   );
 }

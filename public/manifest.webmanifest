@@ -1,13 +1,13 @@
 {
   "name": "Proxinho",
   "short_name": "Proxinho",
-  "description": "Proxies com o texto oficial em português, em qualquer arte, prontos para imprimir.",
+  "description": "A edição brasileira de qualquer carta: texto oficial em português sobre a arte que você quiser, pronto para imprimir.",
   "lang": "pt-BR",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f4f6f8",
-  "theme_color": "#0086c9",
+  "background_color": "#f7f6f0",
+  "theme_color": "#f7f6f0",
   "icons": [
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png" },

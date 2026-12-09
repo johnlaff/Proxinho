@@ -1,82 +1,102 @@
 ---
 name: Proxinho
-description: Proxies com o texto oficial em português, revisados numa prova de gráfica antes de imprimir.
+description: A edição brasileira de qualquer carta. Proxies com o texto oficial em português, conferidas carta a carta antes de imprimir.
 colors:
-  process-cyan: "#0086c9"
-  process-magenta: "#c2186b"
-  process-yellow: "#ffd400"
-  process-black: "#111418"
-  cyan-ink: "#005b8a"
-  cyan-ink-deep: "#00466b"
-  cyan-wash: "#e2f3fb"
-  cyan-ink-text: "#003b5c"
-  magenta-ink: "#c2186b"
-  magenta-wash: "#fbe6f0"
-  magenta-deep: "#7d0041"
-  offset-paper: "#f4f6f8"
-  paper-shade: "#e4e9ee"
-  sheet-white: "#ffffff"
-  ink: "#111418"
-  ink-2: "#3a4450"
-  ink-3: "#56616d"
-  placeholder: "#6a7581"
-  rule: "#c5ced7"
-  slot: "#e6eaee"
+  # tema claro (padrão)
+  papel: "#f7f6f0"
+  superficie: "#ffffff"
+  relevo: "#ecece4"
+  relevo-hover: "#e1e2d8"
+  filete: "#d6d9d0"
+  filete-forte: "#7c857e"
+  borda-campo: "#7c857e"
+  tinta: "#141d19"
+  tinta-2: "#262f2a"
+  tinta-3: "#45504b"
+  apagado: "#566059"
+  ipe: "#f8cc2f"
+  ipe-hover: "#f0c01c"
+  ipe-lavado: "#fff3c4"
+  coral: "#f68771"
+  perigo: "#a8321c"
+  perigo-lavado: "#fde8e3"
+  texto-perigo: "#9e2f1a"
+  # tema escuro
+  mesa: "#0a110e"
+  superficie-escura: "#131c18"
+  feltro: "#1d2823"
+  feltro-hover: "#26332d"
+  filete-escuro: "#26312c"
+  filete-forte-escuro: "#45504b"
+  borda-campo-escura: "#6b766f"
+  texto-claro: "#f7f6f0"
+  texto-claro-2: "#e3e6e1"
+  texto-claro-3: "#b8c0b9"
+  apagado-escuro: "#929b94"
+  ipe-hover-escuro: "#fbd84f"
+  ipe-lavado-escuro: "#2a2713"
+  perigo-lavado-escuro: "#2a1712"
+  texto-perigo-escuro: "#fbb4a5"
 typography:
   display:
-    fontFamily: "Archivo Variable, Archivo, system-ui, sans-serif"
-    fontSize: "clamp(1.75rem, 1.2rem + 1.6vw, 2.375rem)"
-    fontWeight: 800
-    lineHeight: 1.06
-    letterSpacing: "-0.03em"
-    fontVariation: "'wdth' 112"
+    fontFamily: "Funnel Display Variable, Funnel Sans Variable, system-ui, sans-serif"
+    fontSize: "clamp(2rem, 1.25rem + 3.2vw, 3.75rem)"
+    fontWeight: 700
+    lineHeight: 1.04
+    letterSpacing: "-0.035em"
+  wordmark:
+    fontFamily: "Funnel Display Variable, Funnel Sans Variable, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.04em"
   headline:
-    fontFamily: "Archivo Variable, Archivo, system-ui, sans-serif"
-    fontSize: "clamp(1.5rem, 1.2rem + 1vw, 2rem)"
-    fontWeight: 800
+    fontFamily: "Funnel Display Variable, Funnel Sans Variable, system-ui, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 700
     letterSpacing: "-0.03em"
-    fontVariation: "'wdth' 112"
   title:
-    fontFamily: "Archivo Variable, Archivo, system-ui, sans-serif"
-    fontSize: "1.0625rem"
-    fontWeight: 750
-    letterSpacing: "-0.01em"
-    fontVariation: "'wdth' 100"
+    fontFamily: "Funnel Display Variable, Funnel Sans Variable, system-ui, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 650
+    letterSpacing: "-0.02em"
   body:
-    fontFamily: "Archivo Variable, Archivo, system-ui, sans-serif"
+    fontFamily: "Funnel Sans Variable, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
+  lead:
+    fontFamily: "Funnel Sans Variable, system-ui, sans-serif"
+    fontSize: "clamp(0.9375rem, 0.85rem + 0.4vw, 1.1875rem)"
+    fontWeight: 400
+    lineHeight: 1.45
   label:
-    fontFamily: "Archivo Variable, Archivo, system-ui, sans-serif"
+    fontFamily: "Funnel Sans Variable, system-ui, sans-serif"
     fontSize: "0.875rem"
-    fontWeight: 650
-    fontVariation: "'wdth' 86"
-  tag:
-    fontFamily: "Archivo Variable, Archivo, system-ui, sans-serif"
+    fontWeight: 700
+  eyebrow:
+    fontFamily: "Funnel Sans Variable, system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 700
-    lineHeight: 1.35
-    letterSpacing: "0.01em"
-    fontVariation: "'wdth' 80"
+    letterSpacing: "0.12em"
+    textTransform: "uppercase"
+  tag:
+    fontFamily: "Funnel Sans Variable, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 700
+    lineHeight: 1.2
   caption:
-    fontFamily: "Archivo Variable, Archivo, system-ui, sans-serif"
-    fontSize: "clamp(0.6875rem, 1.3vw, 0.8125rem)"
-    fontWeight: 600
-    letterSpacing: "0.02em"
-    fontFeature: "'tnum'"
-    fontVariation: "'wdth' 62"
-  wordmark:
-    fontFamily: "Archivo Variable, Archivo, system-ui, sans-serif"
-    fontSize: "1.375rem"
-    fontWeight: 800
-    letterSpacing: "-0.02em"
-    fontVariation: "'wdth' 118"
+    fontFamily: "Funnel Sans Variable, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 400
+    lineHeight: 1.35
 rounded:
-  tag: "3px"
-  option: "4px"
-  base: "6px"
-  art: "8px"
+  small: "10px"
+  base: "12px"
+  field: "14px"
+  panel: "16px"
+  dock: "22px"
+  pill: "999px"
   card: "4.6% / 3.3%"
 spacing:
   xs: "8px"
@@ -87,252 +107,238 @@ spacing:
   gutter: "clamp(16px, 3vw, 32px)"
 components:
   button-primary:
-    backgroundColor: "{colors.cyan-ink}"
-    textColor: "{colors.sheet-white}"
+    backgroundColor: "{colors.ipe}"
+    textColor: "{colors.tinta}"
     rounded: "{rounded.base}"
-    padding: "10px 20px"
-    height: "46px"
+    height: "48px"
   button-primary-hover:
-    backgroundColor: "{colors.cyan-ink-deep}"
-  button-primary-wide:
-    backgroundColor: "{colors.cyan-ink}"
-    textColor: "{colors.sheet-white}"
+    backgroundColor: "{colors.ipe-hover}"
+  button-cta:
+    backgroundColor: "{colors.tinta}"
+    textColor: "{colors.papel}"
+    rounded: "{rounded.field}"
+    height: "52px"
+  button-cta-dark:
+    backgroundColor: "{colors.ipe}"
+    textColor: "{colors.mesa}"
+  button-soft:
+    backgroundColor: "{colors.relevo}"
+    textColor: "{colors.tinta}"
     rounded: "{rounded.base}"
-    height: "54px"
-    width: "100%"
-  button-quiet:
-    textColor: "{colors.cyan-ink}"
-    padding: "10px 4px"
-  button-danger:
-    textColor: "{colors.magenta-ink}"
+    height: "48px"
+  button-soft-hover:
+    backgroundColor: "{colors.relevo-hover}"
+  icon-button:
     rounded: "{rounded.base}"
-    padding: "6px 12px"
-  button-danger-hover:
-    backgroundColor: "{colors.magenta-wash}"
+    size: "44px"
   input:
-    backgroundColor: "{colors.sheet-white}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.superficie}"
+    textColor: "{colors.tinta}"
     rounded: "{rounded.base}"
-    padding: "11px 13px"
-  tab:
-    textColor: "{colors.ink-2}"
-    height: "46px"
-  tab-selected:
-    backgroundColor: "{colors.process-black}"
-    textColor: "{colors.sheet-white}"
-  segmented-option-selected:
-    backgroundColor: "{colors.process-black}"
-    textColor: "{colors.sheet-white}"
-    height: "44px"
-  tag-reescrita:
-    backgroundColor: "{colors.cyan-ink}"
-    textColor: "{colors.sheet-white}"
+    borderColor: "{colors.borda-campo}"
+  step-current:
+    backgroundColor: "{colors.ipe}"
+    textColor: "{colors.tinta}"
+    size: "24px"
+  tag-oficial:
+    backgroundColor: "{colors.tinta}"
+    textColor: "{colors.papel}"
     typography: "{typography.tag}"
-    rounded: "{rounded.tag}"
-    padding: "2px 7px"
+    rounded: "{rounded.pill}"
+    padding: "4px 10px"
   tag-nao-oficial:
-    backgroundColor: "{colors.cyan-wash}"
-    textColor: "{colors.cyan-ink-text}"
+    backgroundColor: "{colors.superficie}"
+    textColor: "{colors.tinta}"
     typography: "{typography.tag}"
-    rounded: "{rounded.tag}"
-    padding: "2px 7px"
-  tag-sem-traducao:
-    backgroundColor: "{colors.magenta-ink}"
-    textColor: "{colors.sheet-white}"
+    rounded: "{rounded.pill}"
+    padding: "4px 10px"
+  tag-ingles:
+    backgroundColor: "{colors.coral}"
+    textColor: "{colors.mesa}"
     typography: "{typography.tag}"
-    rounded: "{rounded.tag}"
-    padding: "2px 7px"
-  masthead:
-    backgroundColor: "{colors.process-cyan}"
-    textColor: "{colors.process-black}"
-    height: "56px"
-  proof-sheet:
-    backgroundColor: "{colors.sheet-white}"
-    width: "720px"
+    rounded: "{rounded.pill}"
+    padding: "4px 10px"
+  card-tile:
+    rounded: "{rounded.card}"
+    minWidth: "136px"
+  drawer-docked:
+    backgroundColor: "{colors.superficie}"
+    rounded: "{rounded.dock}"
+    width: "380px"
+  print-bar:
+    backgroundColor: "{colors.superficie}"
   message-error:
-    backgroundColor: "{colors.magenta-wash}"
-    textColor: "{colors.magenta-deep}"
+    backgroundColor: "{colors.perigo-lavado}"
+    textColor: "{colors.texto-perigo}"
     rounded: "{rounded.base}"
-    padding: "11px 14px"
-  message-ok:
-    backgroundColor: "{colors.cyan-wash}"
-    textColor: "{colors.cyan-ink-text}"
-    rounded: "{rounded.base}"
-    padding: "11px 14px"
 ---
 
 # Design System: Proxinho
 
 ## Overview
 
-**Creative North Star: "A Prova de Gráfica"**
+**Creative North Star: "A Edição Brasileira"**
 
-A tela é a prova que a gráfica rápida entrega antes de rodar o trabalho. O que a pessoa revisa é a folha que vai imprimir: cartas já montadas em folhas 3×3, sobre papel offset branco-azulado, com marcas de corte, marcas de registro, tira de controle de cor CMYK, régua de 5 cm e uma linha técnica no rodapé. Todo o vocabulário visual vem desse balcão: tinta de processo, papel, legenda condensada, ordem de serviço.
+O Proxinho faz a edição brasileira de qualquer carta. A tela é a mesa de quem joga: papel creme de dia, feltro verde quase preto de noite, e em cima dela as cartas já montadas em português, grandes, uma ao lado da outra. O amarelo-ipê é a cor da edição brasileira: está no símbolo, no passo em que a pessoa está e no botão que leva adiante. Todo o resto recua para as cartas aparecerem.
 
-A casca é sóbria e funcional. Uma faixa ciano de processo no topo, uma coluna de "ordem de serviço" à esquerda (abas, campo grande, botão ciano escuro, acabamento) e a prova à direita, com folhas brancas que flutuam pouco acima do papel. A densidade é de ferramenta de trabalho: texto em tinta preta, filetes pretos de 2 px separando blocos, cor só onde ela tem papel de gráfica (ciano para agir, magenta para avisar, amarelo para marcar).
+O caminho tem três passos, sempre à vista no topo: **Lista › Revisão › Impressão**. A tela inicial é um campo só (a lista ou o link do deck, com a busca pelo nome a um toque) ao lado de um leque de cartas de exemplo montadas na hora. A revisão é uma grade de cartas com a origem do texto em cada uma, uma gaveta para trocar a arte ou comparar com a original e uma barra fixa com o "Baixar PDF". A impressão é uma janela curta com o papel, o uso e a qualidade.
 
-Uma família só, Archivo variável, faz todo o trabalho variando a largura: larga e pesada no nome e nos títulos, condensada nos rótulos técnicos e legendas, com números tabulares.
+Duas famílias da mesma casa fazem o trabalho: a Funnel Display, de traço largo e cantos vivos, no nome, nos títulos e nas chamadas; a Funnel Sans, legível e tranquila, em todo o resto. A voz é formal e direta ("Confira a grafia", "Montar as cartas").
 
 **Key Characteristics:**
-- Papel offset frio com folhas brancas puras; a folha é o objeto principal da tela.
-- Quatro tintas de processo com papéis fixos; nada de gradiente decorativo.
-- Archivo em larguras de 62% a 118%, nunca uma segunda família.
-- Marcas de impressão (registro, corte, tira de cor, régua) desenhadas em SVG e CSS.
-- Filetes pretos de 2 px como estrutura, em vez de cartões e sombras.
-- Toda informação de cor acompanhada de texto (etiquetas curtas "PT", "EN").
+- As cartas são o objeto principal; a interface é a mesa em volta delas.
+- Dois temas completos, claro (papel) e escuro (mesa), escolhidos pelo sistema ou pelo botão do topo.
+- O ipê é a única cor de marca; o coral só avisa ("Em inglês" e erros).
+- Três etiquetas para a origem do texto, sempre com palavra e forma: Oficial, Não oficial, Em inglês.
+- Cantos generosos (12 a 22 px) na casca; o canto real da carta (4,6% / 3,3%) nas cartas.
+- O símbolo: duas cartas sobrepostas, a de trás em inglês e a da frente, em ipê, a edição brasileira.
 
 ## Colors
 
-Tintas de processo sobre papel offset: ciano comprometido com a ação, magenta reservado ao aviso, amarelo como marca-texto, preto para o texto.
+Uma mesa e um papel, com o ipê para a marca e a ação e o coral para o aviso.
 
 ### Primary
-- **Ciano de Processo** (process-cyan): a faixa do cabeçalho, a borda superior de 6 px da gaveta, o favicon e o `theme-color`. É a cor da casca, usada em grandes áreas com texto preto por cima.
-- **Ciano Escuro de Texto** (cyan-ink): botões principais, links, estado selecionado das artes, caixa de seleção, barra de progresso e a etiqueta "Reescrita em português". Existe porque o ciano de processo não tem contraste AA com texto branco. Passa a **Ciano Profundo** (cyan-ink-deep) no hover do botão principal.
-- **Ciano Lavado** (cyan-wash) com texto **Ciano Noturno** (cyan-ink-text): fundo da mensagem de sucesso e da arte escolhida na gaveta.
+- **Ipê** (ipe, #f8cc2f): a cor da edição brasileira. A carta da frente do símbolo, o fundo dos ícones do app, o passo atual, o botão principal ("Baixar PDF", "Montar as cartas" no tema escuro), o anel da carta escolhida na grade, a seleção de texto e, no tema escuro, os links e o contorno de foco. Recebe sempre texto em tinta ou mesa, nunca branco. Passa a **Ipê Hover** (#f0c01c no claro, #fbd84f no escuro) com o ponteiro em cima.
+- **Ipê Lavado** (ipe-lavado, #fff3c4 no claro, #2a2713 no escuro): o fundo da arte escolhida na gaveta e dos avisos de sucesso.
 
 ### Secondary
-- **Magenta de Processo** (process-magenta / magenta-ink, mesmo valor): avisos de tradução. Etiqueta "EN" (sem tradução), contorno da etiqueta de moldura não suportada, borda tracejada da lista de nomes não encontrados, botão de remover, cursor de digitação.
-- **Magenta Lavado** (magenta-wash) com texto **Magenta Profundo** (magenta-deep): mensagens de erro, hover do botão de remover, texto de erro dentro de uma posição da folha.
-
-### Tertiary
-- **Amarelo de Processo** (process-yellow): marca-texto. Seleção de texto, opção ativa da busca, halo de foco em campos e cartas, link de pular para o conteúdo, etiqueta "Exemplo" nas cartas de demonstração. Sempre com texto preto.
+- **Coral** (coral, #f68771): a etiqueta "Em inglês" e o ponto dela no filtro, com texto em mesa. Os dois temas usam o mesmo coral.
+- **Perigo** (perigo, #a8321c no claro; coral no escuro): texto de erro, o botão de tirar do pedido e a borda da lista de nomes não encontrados. As mensagens de erro usam o **Perigo Lavado** (#fde8e3 / #2a1712) com o **Texto de Perigo** (#9e2f1a / #fbb4a5).
 
 ### Neutral
-- **Papel Offset** (offset-paper): fundo da página e da barra fixa da prova.
-- **Papel Sombreado** (paper-shade): hover de abas e botões de ícone, trilho da barra de progresso.
-- **Folha Branca** (sheet-white): folhas de prova, campos, gaveta, trilhos segmentados.
-- **Tinta Preta** (ink / process-black): texto principal, filetes estruturais de 2 px, aba e opção selecionadas, contorno de foco.
-- **Tinta 2** (ink-2): texto de apoio, parágrafos explicativos, abas em repouso.
-- **Tinta 3** (ink-3): legendas, dicas, rótulos da folha, marcas de corte e registro, borda dos campos em repouso.
-- **Placeholder** (placeholder): texto de exemplo dentro dos campos.
-- **Filete** (rule): divisórias finas de 1 px em listas e no rodapé de seções.
-- **Espaço de Carta** (slot): fundo da carta enquanto a prévia carrega.
+- **Papel** (papel, #f7f6f0) e **Mesa** (mesa, #0a110e): o fundo da página em cada tema, e o `theme-color` da barra do navegador.
+- **Superfície** (#ffffff / #131c18): campos, gaveta, janela da impressão, barra de impressão.
+- **Relevo** (#ecece4) e **Feltro** (#1d2823): botões suaves, filtros, o espaço da carta que ainda monta, o hover dos links do topo; passam a #e1e2d8 / #26332d no hover.
+- **Tinta** (tinta, #141d19) e **Texto Claro** (#f7f6f0): o texto principal. No tema claro a tinta também é o botão de chamada da tela inicial, a etiqueta "Oficial", o número de cópias e o contorno de foco.
+- **Tinta 2** (#262f2a / #e3e6e1), **Tinta 3** (#45504b / #b8c0b9) e **Apagado** (#566059 / #929b94): texto de apoio, legendas das cartas, rótulos e passos ainda não feitos.
+- **Filete** (#d6d9d0 / #26312c) e **Filete Forte** (#7c857e / #45504b): divisórias e o fio entre os passos. A **Borda do Campo** (#7c857e / #6b766f) tem 3:1 contra o fundo nos dois temas.
 
 ### Named Rules
-**The Tinta Tem Função Rule.** Cada tinta de processo tem um único papel: ciano age, magenta avisa, amarelo marca, preto escreve. Magenta nunca vira botão principal; amarelo nunca carrega texto branco.
+**The Ipê É a Edição Rule.** O ipê marca o que é da edição brasileira e o próximo passo; não vira fundo de seção nem decoração. Nunca com texto branco.
 
-**The Ciano Escuro Rule.** Texto branco sobre ciano usa sempre o ciano escuro de texto, nunca o ciano de processo. O ciano de processo só recebe texto preto.
+**The Coral Só Avisa Rule.** O coral diz "esta carta sai em inglês" ou "algo deu errado". Nunca é botão principal, nunca é marca.
+
+**The Dois Temas Rule.** Toda cor tem par no outro tema (variáveis em `:root` e em `:root[data-theme="escuro"]`, repetidas no `prefers-color-scheme: dark`). Cada par passa no contraste AA; a regra vale para a cor nova antes de ela entrar.
 
 ## Typography
 
-**Display Font:** Archivo Variable (com Archivo, system-ui, sans-serif)
-**Body Font:** Archivo Variable
-**Label Font:** Archivo Variable, condensada pelo eixo de largura
+**Display Font:** Funnel Display Variable (com Funnel Sans e system-ui)
+**Body Font:** Funnel Sans Variable (com system-ui, -apple-system, Segoe UI)
 
-**Character:** Uma grotesca de gráfica que muda de largura conforme a função: esticada e pesada quando nomeia, estreita e técnica quando legenda. A variação de largura substitui a segunda família.
+**Character:** Uma grotesca de traço largo e cantos vivos para nomear, e a irmã de texto, aberta e calma, para explicar. As duas vêm do pacote `@fontsource-variable`, servidas pelo próprio site (o CSP não aceita fontes de fora).
 
 ### Hierarchy
-- **Wordmark** (800, 1.375rem, largura 118%): só o nome Proxinho no cabeçalho, ao lado da marca de registro.
-- **Display** (800, clamp de 1.75rem a 2.375rem, entrelinha 1.06, largura 112%): o título da página, com `text-wrap: balance`.
-- **Headline** (800, clamp de 1.5rem a 2rem, largura 112%): título de seção de página ("Como funciona"). O título da gaveta usa 1.5rem com largura 108%.
-- **Title** (750, 1.0625rem, largura 100%): títulos de bloco (resumo do pedido, acabamento, artes, colunas explicativas).
-- **Body** (400, 1rem, entrelinha 1.5): texto corrido e campos; parágrafos explicativos limitados a 44ch a 62ch. O parágrafo de abertura sobe para 1.0625rem.
-- **Label** (650, 0.875rem, largura 86%): rótulos de campo e de grupo. Abas e opções segmentadas usam 600, 0.9375rem, largura de 84% a 86%.
-- **Tag** (700, 0.75rem, largura 80%): etiquetas de resultado.
-- **Caption** (600, 0.6875rem a 0.8125rem, largura 62% a 75%, tabular, espaçamento 0.02em): legenda técnica sob cada carta (coleção e número · origem do texto · artista), rótulo "Folha 1/1", linha de rodapé da folha, régua.
+- **Display** (Funnel Display 700, clamp de 2rem a 3.75rem, entrelinha 1.04, espaçamento -0.035em): o título da tela inicial, "A edição brasileira de qualquer carta.", com `text-wrap: balance`.
+- **Wordmark** (Funnel Display 700, 1.5rem, -0.04em): o nome Proxinho, com P maiúsculo, ao lado do símbolo no topo e no rodapé.
+- **Headline** (Funnel Display 700, 1.75rem, -0.03em): o nome do deck no alto da revisão (o comandante, o nome do link ou "Seu pedido").
+- **Title** (Funnel Display 650, 1.375rem, -0.02em): títulos de bloco ("Confira a edição brasileira", "Impressão", "Como funciona").
+- **Lead** (Funnel Sans 400, clamp de 0.9375rem a 1.1875rem, entrelinha 1.45, até 44ch): o parágrafo de abertura.
+- **Body** (Funnel Sans 400, 1rem, entrelinha 1.5): texto corrido e campos.
+- **Label** (Funnel Sans 700, 0.875rem): rótulos de campo e de grupo, filtros, passos.
+- **Eyebrow** (Funnel Sans 700, 0.75rem, maiúsculas, espaçamento 0.12em): o sobretítulo ("Edição brasileira", "Passo 3 de 3").
+- **Tag** (Funnel Sans 700, 0.75rem): as etiquetas de origem e o número de cópias.
+- **Caption** (Funnel Sans 400, 0.75rem, entrelinha 1.35): a legenda sob cada carta (coleção e número · artista).
 
 ### Named Rules
-**The Uma Família Rule.** Archivo variável em tudo. Hierarquia vem de peso e largura (62% a 118%), nunca de uma segunda fonte.
+**The Duas Irmãs Rule.** Funnel Display para nomear, Funnel Sans para o resto. Nenhuma terceira família na interface (as fontes da carta, Beleren e MPlantin, são do motor, não da casca).
 
-**The Número Tabular Rule.** Contagens, quantidades, legendas de folha e listas de deck usam algarismos tabulares.
+**The Número Tabular Rule.** Contagens, quantidades, passos e folhas usam algarismos tabulares.
 
 ## Layout
 
-A página é uma bancada em grade de duas colunas, com largura máxima de 1440px e respiro lateral fluido (gutter, de 16px a 32px). À esquerda, a ordem de serviço com 330px a 420px; à direita, a prova ocupando o resto, com folhas de até 720px centralizadas. O intervalo entre colunas vai de 24px a 56px. O resumo e o acabamento descem sob a ordem de serviço, ao lado da prova.
+Largura máxima de 1480px com respiro lateral fluido (gutter, de 16 a 32px).
 
-Abaixo de 900px a grade vira uma coluna: ordem de serviço, depois a prova, depois resumo e acabamento. Abaixo de 520px o primeiro link do cabeçalho some, a gaveta aperta a prévia para 132px e a grade de artes fica em duas colunas.
+**Tela inicial** (pedido vazio): duas colunas a partir de 900px. À esquerda o sobretítulo, o título, o parágrafo e o leque de três cartas de exemplo; à direita o campo único, "Lista ou link do deck", com o botão "Montar as cartas" ("Importar o deck" quando é um link). Abaixo de 900px, uma coluna: título, campo e leque.
 
-A folha de prova é sempre uma grade 3×3 de cartas na proporção 63:88, com intervalos proporcionais à largura da folha. A régua tem 23,8% da largura da folha: 5 cm numa folha de 21 cm, na mesma escala da prévia. A barra da prova fica fixa no topo enquanto as folhas rolam.
+**Revisão** (pedido com cartas): uma grade com as áreas cabeçalho do deck, ferramentas, mais opções, cartas, gaveta e barra.
+- A partir de 1200px: 280px | 1fr | 380px. A gaveta fica encaixada à direita, presa ao rolar.
+- De 900 a 1199px: 260px | 1fr. A gaveta abre por cima, da direita.
+- Abaixo de 900px: uma coluna; os passos do topo somem, a gaveta ocupa a tela inteira.
+- A grade de cartas é `repeat(auto-fill, minmax(136px, 1fr))` (132px no celular), com 24px entre linhas e 18px entre colunas, cada carta na proporção 63:88 com a legenda embaixo.
+- A barra de impressão fica presa ao pé da janela, com a faixa de fundo de beira a beira.
 
-O ritmo de espaçamento usa 8, 12, 16, 24 e 48px; os blocos da coluna esquerda são separados por filetes pretos de 2px com 24px de respiro acima do conteúdo.
+O ritmo de espaçamento usa 8, 12, 16, 24 e 48px.
 
 ## Elevation & Depth
 
-O sistema é plano, com uma exceção física: a folha de prova. A estrutura vem de filetes pretos e de papel contra folha, não de cartões flutuantes. Sombras aparecem só onde há um objeto que de fato se sobrepõe: a folha sobre o papel, a gaveta sobre a página, a lista da busca, a carta que levanta no hover.
+Plano, com sombras só no que de fato levanta: a carta sob o ponteiro, a gaveta e a janela por cima da página, a lista da busca. O tema escuro usa sombras pretas mais densas, para a carta se destacar do feltro.
 
 ### Shadow Vocabulary
-- **Folha** (`box-shadow: 0 1px 2px rgb(17 20 24 / 0.08), 0 8px 24px -8px rgb(17 20 24 / 0.18)`): cada folha de prova sobre o papel offset.
-- **Carta levantada** (`box-shadow: 0 10px 20px -10px rgb(17 20 24 / 0.5)`, com `translateY(-3px)`): hover de uma carta clicável na folha.
-- **Lista suspensa** (`box-shadow: 0 10px 28px -10px rgb(17 20 24 / 0.35)`): resultados da busca de cartas.
-- **Gaveta** (`box-shadow: -12px 0 40px -12px rgb(17 20 24 / 0.4)`, fundo `rgb(17 20 24 / 0.5)`): a gaveta lateral "Trocar arte".
-- **Etiqueta colada** (`box-shadow: 0 1px 3px rgb(17 20 24 / 0.3)`): etiqueta de resultado presa na borda da carta.
+- **Carta** (`--shadow-card`: `0 10px 24px -12px` tinta a 55%; preto a 75% no escuro): a carta que sobe 3px no hover.
+- **Levantada** (`--shadow-lift`): as cartas do leque de exemplo.
+- **Painel** (`--shadow-panel`: `0 24px 60px -20px`): a gaveta que abre por cima e a janela da impressão, sobre o fundo `--backdrop` (mesa a 50%, preto a 60% no escuro).
+- **Etiqueta colada** (`0 2px 6px rgb(0 0 0 / 0.25)`): a etiqueta de origem e o número de cópias sobre a carta.
 
 ### Named Rules
-**The Só a Folha Flutua Rule.** Painéis, seções e grupos da casca não ganham sombra nem fundo de cartão; eles se separam por filetes. Sombra é reservada a objetos físicos (folha, gaveta, lista, carta).
+**The Só o Que Levanta Rule.** Painéis da casca se separam por fundo (superfície contra papel ou mesa) e por filete de 1px, nunca por sombra. A gaveta encaixada é uma superfície com filete, sem sombra.
 
 ## Shapes
 
-Cantos discretos e retos de trabalho: 6px em botões, campos, abas (só em cima), trilhos segmentados e mensagens; 3px nas etiquetas e amostras de legenda; 4px nas opções da busca; 8px no cartão de arte da gaveta. A carta usa o canto proporcional `4.6% / 3.3%`, que reproduz o arredondado real da carta em qualquer escala. A folha de prova tem cantos retos, como papel.
+Cantos generosos e suaves na casca: 10px nos botões pequenos e nos passos, 12px em botões, campos e filtros, 14px no botão de chamada e na busca, 16px nos blocos de fichas e de nomes não encontrados, 22px na gaveta encaixada e na janela da impressão. Etiquetas e número de cópias em pílula. A carta usa o canto proporcional `4.6% / 3.3%`, que reproduz o arredondado real em qualquer escala.
 
-Contornos são de 1.5px em tinta preta ou tinta 3 (campos, trilhos, contador, lista suspensa) e de 2.5px para seleção de arte. Posições vazias da folha são tracejadas com hachura diagonal fina. Marcas de corte em L ficam 7px fora de cada carta (5px no celular); marcas de registro de 14px ficam no meio das quatro margens da folha.
+O símbolo (`src/components/Mark.tsx`, `public/favicon.svg`, `scripts/marca.mjs`) é feito de retângulos com o mesmo canto da carta: a de trás só no contorno, a da frente cheia em ipê, com a caixa de texto recortada.
 
 ## Components
 
 ### Buttons
-Diretos e táteis, com descida de 1px ao pressionar.
-- **Shape:** cantos discretos (6px), altura mínima de 46px.
-- **Primary:** ciano escuro com texto branco, peso 700, largura 96%, padding de 10px 20px. Versão larga ocupa toda a coluna com 54px de altura para "Baixar PDF"; versão pequena tem 40px na barra da prova.
-- **Hover / Focus:** escurece para o ciano profundo; foco global é contorno preto de 3px com 2px de afastamento.
-- **Quiet:** texto ciano escuro sublinhado, sem fundo; sublinhado engrossa de 1px para 2px no hover.
-- **Outline:** folha branca com texto e contorno de 1.5px em ciano escuro, ciano lavado no hover, 44px de altura e a coluna inteira. Para a segunda saída de um passo, abaixo da principal e separada por um filete de 1px: "Baixar imagens para gráfica (ZIP)" sob o "Baixar PDF".
-- **Danger:** contorno de 1.5px em magenta, sem fundo; magenta lavado no hover. Só para remover.
-- **Ícone:** 44×44px, transparente, papel sombreado no hover.
-- **Desabilitado:** opacidade 0.55 e cursor proibido.
+- **Shape:** 12px, altura mínima de 48px, descida de 1px ao pressionar.
+- **Primary:** ipê com texto em tinta, peso 800. O "Baixar PDF" da barra e da janela da impressão.
+- **Chamada (cta):** 52px, 14px de canto. Tinta com texto papel e ícone ipê no tema claro; ipê com texto mesa no escuro. Só o "Montar as cartas" da tela inicial.
+- **Soft:** relevo (feltro no escuro), texto principal; para as saídas secundárias ("Imagens para gráfica", "Incluir" nas fichas).
+- **Danger:** texto de perigo, sem fundo; só para tirar do pedido.
+- **Ícone:** 44×44px, transparente, relevo no hover (o botão do tema, fechar).
+- **Link:** texto sublinhado, sem fundo ("Editar a lista inteira", "Agora não").
+- **Desabilitado:** opacidade 0.5 e cursor proibido.
 
-### Tabs
-- **Style:** três abas de largura igual sobre um filete preto de 2px; ícone de 16px + rótulo condensado.
-- **State:** repouso em tinta 2; hover em papel sombreado; selecionada em fundo preto com texto branco.
-
-### Segmented Control
-- **Style:** trilho branco com contorno preto de 1.5px, divisórias pretas entre opções, 44px de altura.
-- **State:** opção marcada em preto com texto branco; foco por contorno amarelo de 3px por dentro.
+### Steps
+Os três passos no topo, ligados por um fio de 28px. Cada um tem um círculo de 24px com o número: contorno no passo por fazer, relevo com o número em tinta (ipê no escuro) no feito, ipê cheio no atual (`aria-current="step"`). "Lista" abre a lista inteira para editar; "Impressão" abre a janela de acabamento. Somem abaixo de 900px.
 
 ### Inputs / Fields
-- **Style:** folha branca, contorno de 1.5px em tinta 3, cantos de 6px, padding de 11px 13px. A lista de deck tem no mínimo 220px de altura e números tabulares.
-- **Hover:** contorno passa a tinta preta.
-- **Focus:** contorno preto mais halo amarelo de 3px (`box-shadow: 0 0 0 3px` amarelo de processo).
+- **Style:** superfície, borda de 1.5px na cor de borda do campo, 12px de canto. O campo da lista aceita o deck colado ou o link dele.
+- **Focus:** contorno de 3px na cor de foco (tinta no claro, ipê no escuro).
 
-### Outcome Tags
-Etiquetas curtas que dizem a origem do texto; nunca só cor.
-- **Reescrita (PT):** ciano escuro sólido, texto branco.
-- **Tradução não oficial (PT não oficial):** ciano lavado, texto ciano noturno, contorno tracejado de 1.5px em ciano escuro. Aparece na folha (a reescrita oficial não leva etiqueta), com a legenda "não oficial".
-- **Imagem PT (PT img):** branco com contorno interno de 1.5px em ciano escuro.
-- **Sem tradução (EN):** magenta sólido, texto branco.
-- **Moldura não suportada (EN):** branco com contorno interno de 1.5px em magenta.
-- **Exemplo:** amarelo com texto preto, presa na borda esquerda da carta.
-A legenda do resumo repete essas formas em amostras de 14px.
+### Label Tags
+A origem do texto de cada carta, sempre com palavra e forma, nunca só cor.
+- **Oficial:** tinta com texto papel (o contrário do fundo), com um ✓. Junta o texto oficial reescrito e a imagem impressa em português. Na grade não aparece: a carta oficial é o normal.
+- **Não oficial:** superfície com contorno tracejado de 1.5px e um ponto vazado. A tradução feita no padrão do Arena.
+- **Em inglês:** coral com texto mesa e um ponto cheio. Sem tradução, moldura não reescrita ou o apagador que não rodou; a gaveta diz qual.
 
-### Messages
-- **Erro:** magenta lavado, texto magenta profundo, contorno de 1.5px em magenta.
-- **Sucesso:** ciano lavado, texto ciano noturno, contorno de 1.5px em ciano escuro.
-- **Nomes não encontrados:** folha branca com contorno tracejado magenta, recolhível.
+### Filters
+"Mostrar": Todas, Oficiais, Não oficiais, Em inglês, cada um com o ponto da etiqueta e a contagem. Botões de 12px com `aria-pressed`; o marcado ganha o fundo em relevo (feltro no escuro) e o texto em peso 700. Abaixo de 900px viram fichas numa linha que rola de lado, em superfície com filete, e a marcada fica com o contrário do fundo (tinta no claro, papel no escuro). Com um filtro ativo, um aviso diz que o PDF continua com todas.
 
-### Navigation
-Faixa ciano de processo com 56px de altura: marca de registro de 26px e o nome em largura 118% à esquerda; links pretos condensados (600, 0.9375rem, largura 88%) à direita, sublinhado de 2px no hover.
+### Card Tile (assinatura)
+A carta montada, grande, na proporção 63:88, com o canto real. Sobe 3px no hover; a escolhida ganha um anel de ipê de 3px separado da carta por 3px do fundo (com um fio de tinta por fora no tema claro). No alto, a etiqueta (quando não é Oficial) e o número de cópias "×N" em pílula. Embaixo, o nome em PT e a legenda (coleção e número · artista, ou "imagem impressa em PT"). A carta que espera a rede neural mostra o rascunho com a etiqueta do acabamento ("Acabamento 2/3") e um trilho de andamento.
 
-### Proof Sheet (assinatura)
-Folha branca de até 720px com a sombra de folha, tira de controle de cor (ciano, magenta, amarelo, preto e dois cinzas de preto) no canto superior esquerdo, rótulo "Folha n/N" à direita, marcas de registro nas quatro margens, grade 3×3 de cartas com marcas de corte e legenda técnica condensada, e rodapé com régua de 5 cm e a linha de acabamento ("A4 · na frente da carta · 300 dpi · imprimir em 100%"). Quando uma carta é montada ou trocada, a animação de registro (0.7s, `cubic-bezier(0.16, 1, 0.3, 1)`) parte das três tintas desalinhadas em sombras coloridas e as alinha sobre a imagem.
-
-Prova e acabamento: a carta que espera a rede neural entra primeiro como rascunho (já em português, com a mesma animação de registro) e leva uma etiqueta branca sobre a arte, nunca sobre o texto, com o passo em condensada tabular ("Acabamento 2/3") e um trilho de 4px em papel sombreado com o andamento em ciano escuro; sem medida (fila, preparo), um trecho de 35% de ciano escuro corre pelo trilho, parado e claro com movimento reduzido. Quando o acabamento fica pronto, a imagem troca com outra animação de registro. Na gaveta, a frase inteira ("Acabamento: parte 2 de 3, cerca de 35 s") vai no lugar da etiqueta de resultado, com o trilho de 6px.
+### Example Fan
+Três cartas de exemplo (Lightning Bolt, Sol Ring, Llanowar Elves) montadas na hora, em leque, com a legenda "Montadas agora, com o texto oficial em português." Só na tela inicial.
 
 ### Card Drawer
-Gaveta lateral de até 600px, altura total, borda superior ciano de 6px e filete preto sob o cabeçalho. Entra deslizando 40px da direita em 0.32s. Contém prévia da carta, botão "Ver no tamanho real" (63 mm), contador de quantidade com contorno preto e a grade de artes; a arte escolhida fica em ciano lavado com contorno interno de 2.5px em ciano escuro.
+A gaveta da carta: encaixada à direita a partir de 1200px (superfície, 22px de canto, filete de 1px, com um texto de espera quando nenhuma carta está aberta), por cima da página abaixo disso (até 480px, entra deslizando 40px da direita em 0.32s). Tem o nome em PT e em inglês, o seletor "Ver a carta em" (Português | Original em inglês), a prévia, a etiqueta com o motivo, "Ver no tamanho real", o contador de cópias, "Tirar do pedido" e a grade "Trocar a arte", com a escolhida em ipê lavado.
+
+### Print Bar
+Presa ao pé da janela na revisão: "N cartas · M folhas", a linha do acabamento ("A4 · dentro do sleeve · 300 dpi") com "Alterar acabamento", "Imagens para gráfica" e o "Baixar PDF". No celular ficam só a contagem e o "Baixar PDF".
+
+### Finish Dialog
+A janela "Impressão" (passo 3 de 3): papel (A4 | Carta (EUA)), uso (Dentro do sleeve | Carta inteira), reduzir 0,5 mm, qualidade e fonte; no pé, "Baixar PDF · N folhas" e "Imagens para gráfica (ZIP)". No celular, abre de baixo para cima.
+
+### Theme Toggle
+Botão de ícone no topo: lua no tema claro, sol no escuro, com o nome do tema de destino no `aria-label`. A escolha fica no navegador (`proxinho:tema`) e vale antes da primeira pintura (`public/tema.js`).
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** mostrar a carta como ela vai sair: na folha 3×3, na proporção 63:88, com marcas de corte e legenda técnica.
-- **Do** usar o ciano escuro de texto (cyan-ink) para todo botão e link com texto branco ou sobre fundo claro.
-- **Do** separar blocos com filetes pretos de 2px e listas com filetes de 1px no tom do filete (rule).
-- **Do** variar a largura da Archivo: larga no nome e nos títulos, condensada (62% a 88%) em rótulos, abas e legendas.
-- **Do** acompanhar toda cor de resultado com texto ("PT", "EN", "PT img") e manter alvos de toque de pelo menos 44px.
-- **Do** usar o amarelo de processo como halo de foco e marca-texto, sempre com texto preto.
-- **Do** respeitar `prefers-reduced-motion`: animações e transições caem para 0.01ms.
+- **Do** deixar as cartas grandes e no centro; a casca recua.
+- **Do** usar o ipê só para a marca, o passo atual e a ação principal, sempre com texto em tinta ou mesa.
+- **Do** conferir toda cor nova nos dois temas, com contraste AA.
+- **Do** acompanhar toda etiqueta de origem com a palavra (Oficial, Não oficial, Em inglês) e uma forma (✓, ponto vazado, ponto cheio).
+- **Do** manter alvos de toque de 44px ou mais.
+- **Do** escrever na voz formal da Edição Brasileira: "Confira a grafia", "Montar as cartas", "Baixar PDF".
+- **Do** respeitar `prefers-reduced-motion` (animações a 0.01ms) e `forced-colors`.
 
 ### Don't:
-- **Don't** usar o magenta como cor de ação ou de marca; ele é reservado a avisos de tradução, erros e remoção.
-- **Don't** pôr texto branco sobre o ciano de processo (#0086c9); ele só recebe texto preto.
-- **Don't** introduzir uma segunda família tipográfica.
-- **Don't** dar sombra ou fundo de cartão a painéis da casca; só folha, gaveta, lista suspensa e carta flutuam.
-- **Don't** trocar a prova por uma lista genérica de resultados ao lado de um formulário.
-- **Don't** usar "Magic", "MTG" ou logos da Wizards como marca visual; a marca é a marca de registro.
+- **Don't** usar o coral como ação ou marca.
+- **Don't** pôr texto branco sobre o ipê.
+- **Don't** introduzir uma terceira família tipográfica na casca.
+- **Don't** dar sombra a painéis parados; só a carta no hover, a gaveta por cima, a janela e a lista flutuam.
+- **Don't** voltar ao mote "na frente da carta": a marca é a edição brasileira.
+- **Don't** usar "Magic", "MTG" ou logos da Wizards como marca; a marca é o símbolo das duas cartas e o nome Proxinho.

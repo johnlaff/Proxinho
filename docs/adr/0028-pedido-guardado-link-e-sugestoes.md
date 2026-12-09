@@ -40,3 +40,7 @@ Os sites de referência resolvem isso assim: o Moxfield e o Archidekt guardam o 
 - **Guardar as entradas inteiras (JSON com as cartas e as impressões) no navegador**: dezenas de KB por deck, com o texto em PT congelado no dia; uma correção da tradução não chegaria ao pedido guardado.
 - **Busca aproximada no D1 (FTS5 com trigramas)**: pede uma tabela nova, maior que a de cartas, e uma migração; o D1 não tem distância de edição. A lista de nomes cabe na memória do Worker e a comparação é rápida.
 - **Sugerir no navegador, baixando todos os nomes**: uns 700 KB comprimidos para quem errou um nome; no Worker, só os três nomes de cada sugestão viajam.
+
+## Atualização (09/12/2026): os filtros por etiqueta
+
+Com a nova marca (ADR 0053), a legenda do resumo e as folhas filtradas saíram da tela. Os seis resultados se juntam em três etiquetas (Oficial, Não oficial, Em inglês), e os filtros "Mostrar" (Todas, Oficiais, Não oficiais, Em inglês, com a contagem) mostram na grade só as cartas de uma delas; um aviso diz que o PDF continua com todas. O pedido guardado, o link e o "Você quis dizer…?" não mudaram.

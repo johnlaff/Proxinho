@@ -33,7 +33,7 @@ export class ImportError extends Error {
 const UA = "Proxinho/1.0 (+https://proxinho.johnlaff.com)";
 /** Quanto esperamos cada site antes de desistir. */
 const TIMEOUT_MS = 15_000;
-const PASTE = "copie a lista e cole na aba “Colar lista”.";
+const PASTE = "copie a lista e cole no campo “Lista ou link do deck”.";
 
 /** Os sites que lemos (o Moxfield a gente tenta, mas ele recusa), na ordem das mensagens. */
 export const IMPORT_SITES = ["Archidekt", "Scryfall", "TappedOut", "EDHREC", "CubeCobra"] as const;

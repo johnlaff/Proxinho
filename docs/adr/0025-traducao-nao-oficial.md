@@ -45,3 +45,7 @@ Basta uma linha sem tradução, ou um tipo que não se traduz, para a carta segu
 - **Seguir em inglês** (ADR 0002): 987 das 10 mil cartas mais jogadas no deck dos amigos do João saíam em inglês.
 - **Tradução de máquina sem memória** (Google, DeepL, um modelo sem os exemplos oficiais): erra a terminologia ("terra" em vez de "terreno", "lançar" em vez de "conjurar") e muda de uma carta para outra a frase que o Arena escreve sempre igual.
 - **Uma API de modelo de linguagem no pipeline diário**: custo e segredo novo a cada carta nova, sem revisão. A tradução fica no repositório, uma vez.
+
+## Atualização (09/12/2026): a etiqueta "Não oficial"
+
+Com a nova marca (ADR 0053), a etiqueta passou a ser "Não oficial" (superfície com contorno tracejado e um ponto vazado), uma das três da interface (Oficial, Não oficial, Em inglês), com o filtro "Não oficiais". A legenda sob a carta na folha saiu junto com a prévia das folhas; a gaveta continua dizendo "Não oficial: tradução feita no padrão do Arena". A regra não mudou: a carta impressa não leva marca.
