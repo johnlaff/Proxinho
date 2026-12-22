@@ -3,7 +3,7 @@
 
 A amostra tem dois pedaços:
 
-1. Todas as impressões citadas nos "Erros que já aconteceram" do AGENTS.md e nos ADRs (as cartas
+1. Todas as impressões citadas no AGENTS.md, nas regras de `.claude/rules/` e nos ADRs (as cartas
    em que o motor já errou: "Faramir, Field Commander, LTR 14", "Sol Ring, SLD 2467"...). Uma
    correção nova nunca pode trazer de volta um erro velho.
 2. Um sorteio fixo (semente 20261125) por grupo de moldura, entre as impressões suportadas de
@@ -180,10 +180,11 @@ def group_of(row: sqlite3.Row) -> str | None:
 
 
 def cited(db: sqlite3.Connection) -> list[tuple[str, str]]:
-    """As impressões citadas como "SET NÚMERO" no AGENTS.md e nos ADRs que existem no banco."""
+    """As impressões citadas como "SET NÚMERO" no AGENTS.md, nas regras e nos ADRs que existem no banco."""
     text = (ROOT / "AGENTS.md").read_text()
-    for adr in sorted((ROOT / "docs" / "adr").glob("*.md")):
-        text += "\n" + adr.read_text()
+    for folder in (ROOT / ".claude" / "rules", ROOT / "docs" / "adr"):
+        for doc in sorted(folder.glob("*.md")):
+            text += "\n" + doc.read_text()
     out: list[tuple[str, str]] = []
     seen: set[tuple[str, str]] = set()
     # (o código pode começar por algarismo: "2ED 242", "3ED 40", "2X2 577", "30A")
