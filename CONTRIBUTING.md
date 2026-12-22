@@ -4,7 +4,7 @@ Obrigado por querer ajudar! O Proxinho é um projeto pequeno e gratuito para a c
 
 ## Antes de começar
 
-1. Leia o [AGENTS.md](AGENTS.md): ele tem os comandos, o mapa do código e as regras do projeto.
+1. Leia o [AGENTS.md](AGENTS.md): ele tem os comandos e as regras do projeto. O [mapa do código](docs/mapa-do-codigo.md) diz onde fica cada parte, e `.claude/rules/` guarda os erros que já aconteceram em cada uma.
 2. Para mudanças grandes, abra uma issue antes, explicando o problema.
 3. Mudança de arquitetura vem com um ADR novo em `docs/adr/`.
 
